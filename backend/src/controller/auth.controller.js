@@ -16,9 +16,10 @@ class AuthController {
       const user = await authService.verifyUserOTP(email, otp);
       req.session.user = {
         id: user.id,
-        name: user.name,
+        fullname: user.fullname,
         email: user.email,
         role: user.role,
+        points: user.points,
       };
 
       res.status(200).json({
@@ -39,12 +40,7 @@ class AuthController {
 
       const user = await authService.login(req.body, meta);
 
-      req.session.user = {
-        id: user.id,
-        fullname: user.fullname,
-        email: user.email,
-        role: user.role,
-      };
+      req.session.user = user;
       res.status(200).json({
         message: "Login successefully",
         user,

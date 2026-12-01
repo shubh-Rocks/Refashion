@@ -52,14 +52,18 @@ model User {
   id         String  @id @default(cuid())
   fullname   String
   email      String  @unique
-  password   String
+  password   String?
   role       Role    @default(USER)
   points     Int     @default(0)
   isVerified Boolean @default(false)
   isBlocked  Boolean @default(false)
   avatar     String?
   bio        String?
-  phone      String  @unique
+  phone      String? @unique
+
+  googleId String? @unique
+  githubId String? @unique
+  provider String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -83,12 +87,12 @@ model Item {
   title        String
   description  String
   category     String
-  type         String? 
+  type         String?
   size         String
-  condition    String 
-  tags         String[] 
-  images       String[] 
-  pointsValue  Int 
+  condition    String
+  tags         String[]
+  images       String[]
+  pointsValue  Int
   status       ItemStatus @default(PENDING)
   rejectReason String?
 
