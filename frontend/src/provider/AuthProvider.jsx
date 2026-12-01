@@ -11,6 +11,8 @@ export default function AuthProvider({ children }) {
     useAuthStore();
 
   useEffect(() => {
+    if (pathname === "/callback") return;
+
     const loadUser = async () => {
       setLoading(true);
       try {
@@ -28,7 +30,7 @@ export default function AuthProvider({ children }) {
   useEffect(() => {
     if (pathname !== "/" || isLoading || !isAuthenticated || !user) return;
 
-    router.replace(user.role === "ADMIN" ? "/admin" : "/user");
+    router.replace(user.role === "ADMIN" ? "/admin/dashboard" : "/");
   }, [pathname, isLoading, isAuthenticated, user, router]);
 
   return children;

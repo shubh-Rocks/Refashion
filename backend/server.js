@@ -4,9 +4,11 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import sessionMiddleware from "./src/configs/session.js";
+import "./src/configs/passport.js";
 import authRoutes from "./src/routes/auth.route.js";
 import adminRoutes from "./src/routes/admin.route.js";
 import errorHandler from "./src/middlewares/errorHandler.js";
+import passport from "passport";
 const app = express();
 
 app.use(helmet());
@@ -21,6 +23,8 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 app.use(sessionMiddleware);
+app.use(passport.initialize());
+app.use(passport.session());
 
 app.get("/health", (req, res) => {
   res.status(200).json({
