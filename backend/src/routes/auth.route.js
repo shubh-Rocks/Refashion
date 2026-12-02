@@ -1,3 +1,4 @@
+import passport from "passport";
 import { authController } from "../controller/auth.controller.js";
 import { isAuthenticated } from "../middlewares/auth.middleware.js";
 import { ratelimitter } from "../middlewares/rateLimitter.js";
@@ -11,6 +12,39 @@ import {
 import express from "express";
 
 const router = express.Router();
+const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:3000").replace(/\/$/, "");
+
+router.get(
+  "/google",
+  passport.authenticate("google", {
+    scope: ["profile", "email"],
+    prompt: "select_account",
+  }),
+);
+
+router.get(
+  "/google/callback",
+  passport.authenticate("google", {
+    failureRedirect: `${frontendUrl}/login?error=google_failed`,
+  }),
+  (req, res) => {
+    req.session.user = {
+      id: req.user.id,
+      fullname: req.user.fullname,
+      email: req.user.email,
+      role: req.user.role,
+      points: req.user.points,
+      avatar: req.user.avatar,
+    };
+    req.session.save((saveError) => {
+      if (saveError) {
+        console.error("Failed to save OAuth session:", saveError);
+        return res.redirect(`${frontendUrl}/login?error=session_error`);
+      }
+      res.redirect(`${frontendUrl}/callback`);
+    });
+  },
+);
 
 router.post(
   "/register",
