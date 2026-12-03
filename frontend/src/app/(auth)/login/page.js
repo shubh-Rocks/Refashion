@@ -46,6 +46,10 @@ export default function LoginPage() {
         ? "border-[#b3392b] bg-[#b3392b]/5 focus:ring-1 focus:ring-[#b3392b]"
         : "border-[#cdd8c6] bg-transparent focus:border-[#14603c]"
     }`;
+  const handleGoogleLogin = () => {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+    window.location.assign(`${apiBase.replace(/\/$/, "")}/auth/google`);
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-[#fffef7] font-[family-name:var(--font-figtree)] text-[#14603c]">
@@ -90,6 +94,7 @@ export default function LoginPage() {
 
         {/* Google Button */}
         <button
+          onClick={handleGoogleLogin}
           type="button"
           className="flex h-12 w-full items-center justify-center gap-2.5 rounded border-2 border-[#14603c] bg-transparent text-base font-semibold text-[#14603c] transition hover:bg-[#14603c] hover:text-[#fffef7]"
         >

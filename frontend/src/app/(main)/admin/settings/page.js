@@ -114,9 +114,6 @@ export default function AdminSettingsPage() {
 
     try {
       await authService.logout();
-      if (typeof logout === "function") {
-        await logout();
-      }
       router.push("/login");
       router.refresh();
     } catch {
@@ -124,6 +121,7 @@ export default function AdminSettingsPage() {
       setIsLoggingOut(false);
     }
   };
+
   return (
     <div className="grid min-h-screen grid-cols-1 gap-8 bg-[#fffefa] px-4 py-6 text-neutral-900 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:px-8">
       {/* Main column */}

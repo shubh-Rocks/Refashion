@@ -13,7 +13,7 @@ export async function proxy(request) {
 
     
   const isAdminPage = pathname.startsWith("/admin");
-  const isUserDashboard = pathname.startsWith("/dashboard");
+  const isUserDashboard = pathname.startsWith("/user");
 
   if (pathname === "/verify-otp") {
     const email = searchParams.get("email")?.trim();
@@ -42,12 +42,12 @@ export async function proxy(request) {
     const role = user?.role?.toLowerCase();
 
     if (isPublicPage) {
-      const target = role === "admin" ? "/admin/dashboard" : "/dashboard";
+      const target = role === "admin" ? "/admin/dashboard" : "/";
       return NextResponse.redirect(new URL(target, request.url));
     }
 
     if (isAdminPage && role !== "admin") {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      return NextResponse.redirect(new URL("/", request.url));
     }
 
     if (isUserDashboard && role === "admin") {

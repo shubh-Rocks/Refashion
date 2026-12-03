@@ -20,7 +20,7 @@ export default function AdminLayout({ children }) {
     }
 
     if (user?.role !== "ADMIN") {
-      router.replace("/dashboard");
+      router.replace("/");
     }
   }, [user, isAuthenticated, isLoading, router]);
 

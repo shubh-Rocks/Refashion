@@ -22,6 +22,11 @@ export default function RegisterPage() {
     resolver: zodResolver(registerSchema),
   });
 
+  const handleGoogleSignup = () => {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+    window.location.assign(`${apiBase.replace(/\/$/, "")}/auth/google`);
+  };
+
   const onSubmit = async (data) => {
     setLoading(true);
     try {
@@ -73,6 +78,7 @@ export default function RegisterPage() {
 
         {/* Google Signup Button */}
         <button
+          onClick={handleGoogleSignup}
           type="button"
           className="flex h-12 w-full items-center justify-center gap-2.5 rounded border-2 border-[#14603c] bg-transparent text-base font-semibold text-[#14603c] transition hover:bg-[#14603c] hover:text-[#fffef7]"
         >
