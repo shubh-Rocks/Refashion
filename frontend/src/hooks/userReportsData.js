@@ -8,7 +8,7 @@ export const useReportsData = (filters) => {
     queryKey: ["adminReports", filters],
     queryFn: () =>
       adminService.getReports({
-        page: filters.CurrentPage,
+        page: filters.currentPage,
         limit: 10,
         search: filters.searchQuery,
         sort: filters.sortOrder,

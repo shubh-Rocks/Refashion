@@ -21,20 +21,6 @@ export const usePendingItemsData = (filters) => {
     gcTime: 1000 * 60 * 10,
   });
 
-  const approveMutation = useMutation({
-    mutationFn: (id) => adminService.approveItem(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["adminPendingItems"] });
-    },
-  });
-
-  const rejectMutation = useMutation({
-    mutationFn: (id) => adminService.rejectItem(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["adminPendingItems"] });
-    },
-  });
-
   const reviewMutation = useMutation({
     mutationFn: ({ id, action }) => {
       if (action === "approve") return adminService.approveItem(id);
