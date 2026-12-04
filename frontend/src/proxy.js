@@ -11,7 +11,6 @@ export async function proxy(request) {
   const isPublicPage =
     pathname === "/" || pathname === "/login" || pathname === "/register";
 
-    
   const isAdminPage = pathname.startsWith("/admin");
   const isUserDashboard = pathname.startsWith("/user");
 
@@ -21,6 +20,7 @@ export async function proxy(request) {
       return NextResponse.redirect(new URL("/register", request.url));
     }
   }
+
   if (!sessionCookie) {
     if (isAdminPage || isUserDashboard) {
       return NextResponse.redirect(new URL("/login", request.url));
@@ -42,12 +42,12 @@ export async function proxy(request) {
     const role = user?.role?.toLowerCase();
 
     if (isPublicPage) {
-      const target = role === "admin" ? "/admin/dashboard" : "/";
+      const target = role === "admin" ? "/admin/dashboard" : "/user/dashboard";
       return NextResponse.redirect(new URL(target, request.url));
     }
 
     if (isAdminPage && role !== "admin") {
-      return NextResponse.redirect(new URL("/", request.url));
+      return NextResponse.redirect(new URL("/user/dashboard", request.url));
     }
 
     if (isUserDashboard && role === "admin") {
@@ -73,7 +73,7 @@ export const config = {
     "/",
     "/login",
     "/register",
-    "/dashboard/:path*",
+    "/user/:path*",
     "/admin/:path*",
     "/verify-otp",
   ],
