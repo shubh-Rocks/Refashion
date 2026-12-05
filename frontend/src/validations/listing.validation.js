@@ -5,19 +5,24 @@ const MIN_PHOTOS = 3;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
-export const photoItemSchema = z.object({
-  file: z
-    .any()
-    .refine((file) => file && typeof file.size === "number", {
-      message: "Invalid image file",
-    })
-    .refine((file) => ALLOWED_IMAGE_TYPES.includes(file.type), {
-      message: "Only JPG,PNG,or WebP images are allowed",
-    })
-    .refine((file) => file.size <= MAX_FILE_SIZE, {
-      message: "File size maximum 5MB or smaller",
-    }),
+export function validateImageFile(file) {
+  if (!file || typeof file.size !== "number") {
+    return "Invalid image file";
+  }
 
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    return "Only JPG, PNG, or WebP images are allowed";
+  }
+
+  if (file.size > MAX_FILE_SIZE) {
+    return "File size must be 5MB or smaller";
+  }
+  return null;
+}
+
+export const photoItemSchema = z.object({
+  url: z.string().trim().url("Invalid photo URL"),
+  fileId: z.string().trim().optional(),
   previewUrl: z.string().optional(),
 });
 
@@ -38,7 +43,7 @@ export const listingSchema = z.object({
   tags: z.string().optional(),
   pointsValue: z.coerce
     .number({
-      invalid_type_error: "points value is requried",
+      invalid_type_error: "Points value is requried",
     })
     .min(100, "Points must be at least 100"),
 
