@@ -27,7 +27,7 @@ export default function LoginPage() {
       const res = await authService.login(data);
       setUser(res.data.user);
       if (res.data.user.role === "ADMIN") {
-        router.push("/dashboard/admin");
+        router.push("/admin/dashboard");
       } else {
         router.push("/user");
       }
@@ -47,7 +47,8 @@ export default function LoginPage() {
         : "border-[#cdd8c6] bg-transparent focus:border-[#14603c]"
     }`;
   const handleGoogleLogin = () => {
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
     window.location.assign(`${apiBase.replace(/\/$/, "")}/auth/google`);
   };
 
