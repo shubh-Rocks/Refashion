@@ -35,7 +35,7 @@ export const listingSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(10, "Please provide at least 10 characters"),
+    .min(10, "Please provide at least 10 characters").max(2000,"Description should not more than 2000 characters"),
   category: z.string().min(1, "Category is required"),
   type: z.string().min(1, "Type is required"),
   size: z.string().min(1, "Size is required"),
