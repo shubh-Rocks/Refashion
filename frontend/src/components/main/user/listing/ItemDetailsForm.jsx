@@ -1,8 +1,7 @@
 "use client";
 
-import { loginSchema } from "@/validations/auth.validation";
 import { ChevronDown } from "lucide-react";
-import { useForm, useFormContext } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 
 const CATEGORIES = [
   "Outerwear",
@@ -45,14 +44,8 @@ export default function ItemDetailsForm() {
             id="title"
             type="text"
             placeholder="e.g. Oversized wool blazer"
-            {...register("title", {
-              required: "Title is required",
-              minLength: {
-                value: 3,
-                message: "Title must be at least 3 characters",
-              },
-            })}
             className={inputStyle}
+            {...register("title")}
           />
           {errors.title && <p className={errorStyle}>{errors.title.message}</p>}
         </div>
@@ -66,13 +59,7 @@ export default function ItemDetailsForm() {
             id="description"
             rows={4}
             placeholder="Fit, fabric, any flaws..."
-            {...register("description", {
-              required: "Description is required",
-              minLength: {
-                value: 10,
-                message: "Please provide at least 10 characters",
-              },
-            })}
+            {...register("description")}
             className={`${inputStyle} min-h-[115px] resize-y`}
           />
           {errors.description && (
@@ -88,8 +75,8 @@ export default function ItemDetailsForm() {
             </label>
             <div className="relative">
               <select
+                {...register("category")}
                 id="category"
-                {...register("category", { required: "Category is required" })}
                 className={`${inputStyle} appearance-none pr-10 ${
                   !categoryVal ? "text-[#6B7280]" : "text-[#1F2937]"
                 }`}
@@ -116,8 +103,8 @@ export default function ItemDetailsForm() {
             </label>
             <div className="relative">
               <select
+                {...register("type")}
                 id="type"
-                {...register("type", { required: "Type is required" })}
                 className={`${inputStyle} appearance-none pr-10 ${
                   !typeVal ? "text-[#6B7280]" : "text-[#1F2937]"
                 }`}
@@ -145,8 +132,8 @@ export default function ItemDetailsForm() {
             </label>
             <div className="relative">
               <select
+                {...register("size")}
                 id="size"
-                {...register("size", { required: "Size is required" })}
                 className={`${inputStyle} appearance-none pr-10 ${
                   !sizeVal ? "text-[#6B7280]" : "text-[#1F2937]"
                 }`}
@@ -172,9 +159,7 @@ export default function ItemDetailsForm() {
             <div className="relative">
               <select
                 id="condition"
-                {...register("condition", {
-                  required: "Condition is required",
-                })}
+                {...register("condition")}
                 className={`${inputStyle} appearance-none pr-10 ${
                   !conditionVal ? "text-[#6B7280]" : "text-[#1F2937]"
                 }`}
@@ -206,8 +191,8 @@ export default function ItemDetailsForm() {
               id="tags"
               type="text"
               placeholder="wool, vintage, green"
-              {...register("tags")}
               className={inputStyle}
+              {...register("tags")}
             />
           </div>
 
@@ -219,12 +204,8 @@ export default function ItemDetailsForm() {
               id="pointsValue"
               type="number"
               min="1"
-              {...register("pointsValue", {
-                required: "Points value is required",
-                valueAsNumber: true,
-                min: { value: 1, message: "Points must be at least 1" },
-              })}
               className={inputStyle}
+              {...register("pointsValue")}
             />
             {errors.pointsValue && (
               <p className={errorStyle}>{errors.pointsValue.message}</p>
