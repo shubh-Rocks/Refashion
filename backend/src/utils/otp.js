@@ -9,15 +9,12 @@ export const genrateOTP = () => {
 
 export const saveOTP = async (email, otp) => {
   const key = `otp:${email}`;
-  console.log("🟢 [REDIS SAVE] Saving key:", key, "with OTP:", otp);
   await redis.setex(key, OTP_EXPIRY, JSON.stringify({ otp, attempts: 0 }));
 };
 
 export const verifyOTP = async (email, userOtp) => {
   const key = `otp:${email}`;
-  console.log("🔍 [REDIS SEARCH] Checking key:", key);
   const data = await redis.get(key);
-  console.log("📦 [REDIS DATA FOUND]:", data);
   if (!data) {
     return { success: false, message: "OTP expired or not found " };
   }
