@@ -29,7 +29,6 @@ export const createListingSchema = z.object({
     .trim()
     .min(10, "Please provide at least 10 characters ")
     .max(2000, "description should not more than 2000 characters"),
-  price: z.coerce.number().positive("Price must be greater than 0"),
   category: z.string().min(1, "Category is required"),
   type: z.string().min(1, "Type is required"),
   condition: z.string().min(1, "Condition is required"),

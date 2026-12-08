@@ -33,12 +33,8 @@ export const usePendingItemsData = (filters) => {
 
   return {
     ...query,
-    approveItem: approveMutation.mutate,
-    rejectItem: rejectMutation.mutate,
     reviewMutation,
     isActionLoading:
-      approveMutation.isPending ||
-      rejectMutation.isPending ||
       reviewMutation.isPending,
   };
 };

@@ -7,6 +7,8 @@ import ItemDetailsForm from "@/components/main/user/listing/ItemDetailsForm";
 import PhotoUploadSidebar from "@/components/main/user/listing/PhotoUploadSidebar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { listingSchema } from "@/validations/listing.validation";
+import { listItem } from "@/hooks/useCreateListing";
+import { useAuthStore } from "@/store/authStore";
 
 const DEFAULT_VALUES = {
   title: "",
@@ -22,7 +24,9 @@ const DEFAULT_VALUES = {
 
 export default function ListItemPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-
+  const listTheItem = listItem();
+  const { user } = useAuthStore();
+  const userId = user?.id;
   const methods = useForm({
     resolver: zodResolver(listingSchema),
     defaultValues: DEFAULT_VALUES,
@@ -37,17 +41,24 @@ export default function ListItemPage() {
     methods.reset(DEFAULT_VALUES);
   };
 
-  const onSubmit = (values) => {
+  const onSubmit = async (values) => {
     setIsSubmitting(true);
+
     try {
       const formattedPhotos = (values.photos || []).map(
         ({ previewUrl, ...rest }) => rest,
       );
 
-      console.log("Form payload ready for backend:", {
+      const payload = {
         ...values,
-        photos: formattedPhotos,
-      });
+        userId,
+        photo: formattedPhotos,
+      };
+
+      await listTheItem.mutateAsync(payload);
+      handleResetForm();
+    } catch (error) {
+      console.error("failed to list the item:", error);
     } finally {
       setIsSubmitting(false);
     }
