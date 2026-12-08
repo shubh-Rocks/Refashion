@@ -92,10 +92,8 @@ class UserRepository {
         where: { isBlocked: true },
       }),
       prisma.user.count.apply({
-        where:{
-          
-        }
-      })
+        where: {},
+      }),
     ]);
 
     return {
@@ -140,6 +138,23 @@ class UserRepository {
         email: true,
         role: true,
         isBlocked: true,
+      },
+    });
+  }
+
+  createItemList(data) {
+    return prisma.item.create({
+      data: {
+        title: data.title,
+        description: data.description,
+        category: data.category,
+        type: data.type ?? null,
+        size: data.size,
+        condition: data.condition,
+        tags: Array.isArray(data.tags) ? data.tags : [],
+        images: Array.isArray(data.images) ? data.images : [],
+        pointsValue: Number(data.pointsValue),
+        userId: data.userId,
       },
     });
   }

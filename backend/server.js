@@ -7,6 +7,7 @@ import sessionMiddleware from "./src/configs/session.js";
 import "./src/configs/passport.js";
 import authRoutes from "./src/routes/auth.route.js";
 import adminRoutes from "./src/routes/admin.route.js";
+import userRoutes from "./src/routes/user.route.js";
 import imageKitRoute from "./src/routes/imageKit.route.js";
 import errorHandler from "./src/middlewares/errorHandler.js";
 import passport from "passport";
@@ -36,6 +37,7 @@ app.get("/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/user", userRoutes);
 app.use("/api/imageKitUpload", imageKitRoute);
 
 app.use(errorHandler);
