@@ -103,8 +103,10 @@ model Item {
   updatedAt DateTime @updatedAt
 
   // Relations
-  swapRequests SwapRequest[]
-  reports      Report[]
+  swapRequests   SwapRequest[]
+  reports        Report[]
+  conversation   Conversation? @relation(fields: [conversationId], references: [id])
+  conversationId String?
 
   @@index([status])
   @@index([userId])
@@ -202,6 +204,7 @@ model Conversation {
   itemId       String?
   participants ConversationParticipant[]
   messages     Message[]
+  item         Item[]
 
   @@index([itemId])
   @@index([updatedAt])
@@ -216,7 +219,8 @@ model ConversationParticipant {
   userId String
   user   User   @relation(fields: [userId], references: [id])
 
-  joinedAt DateTime @default(now())
+  joinedAt  DateTime  @default(now())
+  lastReadAt DateTime?
 
   @@unique([conversationId, userId])
   @@index([userId])

@@ -47,6 +47,7 @@ export type UserMinAggregateOutputType = {
   bio: string | null
   phone: string | null
   googleId: string | null
+  githubId: string | null
   provider: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -65,6 +66,7 @@ export type UserMaxAggregateOutputType = {
   bio: string | null
   phone: string | null
   googleId: string | null
+  githubId: string | null
   provider: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -83,6 +85,7 @@ export type UserCountAggregateOutputType = {
   bio: number
   phone: number
   googleId: number
+  githubId: number
   provider: number
   createdAt: number
   updatedAt: number
@@ -111,6 +114,7 @@ export type UserMinAggregateInputType = {
   bio?: true
   phone?: true
   googleId?: true
+  githubId?: true
   provider?: true
   createdAt?: true
   updatedAt?: true
@@ -129,6 +133,7 @@ export type UserMaxAggregateInputType = {
   bio?: true
   phone?: true
   googleId?: true
+  githubId?: true
   provider?: true
   createdAt?: true
   updatedAt?: true
@@ -147,6 +152,7 @@ export type UserCountAggregateInputType = {
   bio?: true
   phone?: true
   googleId?: true
+  githubId?: true
   provider?: true
   createdAt?: true
   updatedAt?: true
@@ -252,6 +258,7 @@ export type UserGroupByOutputType = {
   bio: string | null
   phone: string | null
   googleId: string | null
+  githubId: string | null
   provider: string | null
   createdAt: Date
   updatedAt: Date
@@ -293,6 +300,7 @@ export type UserWhereInput = {
   bio?: Prisma.StringNullableFilter<"User"> | string | null
   phone?: Prisma.StringNullableFilter<"User"> | string | null
   googleId?: Prisma.StringNullableFilter<"User"> | string | null
+  githubId?: Prisma.StringNullableFilter<"User"> | string | null
   provider?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -320,6 +328,7 @@ export type UserOrderByWithRelationInput = {
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   googleId?: Prisma.SortOrderInput | Prisma.SortOrder
+  githubId?: Prisma.SortOrderInput | Prisma.SortOrder
   provider?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -339,6 +348,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   email?: string
   phone?: string
   googleId?: string
+  githubId?: string
   AND?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
   OR?: Prisma.UserWhereInput[]
   NOT?: Prisma.UserWhereInput | Prisma.UserWhereInput[]
@@ -362,7 +372,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   messagesSent?: Prisma.MessageListRelationFilter
   conversations?: Prisma.ConversationParticipantListRelationFilter
   loginHistories?: Prisma.LoginHistoryListRelationFilter
-}, "id" | "email" | "phone" | "googleId">
+}, "id" | "email" | "phone" | "googleId" | "githubId">
 
 export type UserOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -377,6 +387,7 @@ export type UserOrderByWithAggregationInput = {
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   googleId?: Prisma.SortOrderInput | Prisma.SortOrder
+  githubId?: Prisma.SortOrderInput | Prisma.SortOrder
   provider?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -403,6 +414,7 @@ export type UserScalarWhereWithAggregatesInput = {
   bio?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   googleId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  githubId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   provider?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -421,6 +433,7 @@ export type UserCreateInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -448,6 +461,7 @@ export type UserUncheckedCreateInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -475,6 +489,7 @@ export type UserUpdateInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -502,6 +517,7 @@ export type UserUncheckedUpdateInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -529,6 +545,7 @@ export type UserCreateManyInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -547,6 +564,7 @@ export type UserUpdateManyMutationInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -565,6 +583,7 @@ export type UserUncheckedUpdateManyInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -583,6 +602,7 @@ export type UserCountOrderByAggregateInput = {
   bio?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   googleId?: Prisma.SortOrder
+  githubId?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -605,6 +625,7 @@ export type UserMaxOrderByAggregateInput = {
   bio?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   googleId?: Prisma.SortOrder
+  githubId?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -623,6 +644,7 @@ export type UserMinOrderByAggregateInput = {
   bio?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   googleId?: Prisma.SortOrder
+  githubId?: Prisma.SortOrder
   provider?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -804,6 +826,7 @@ export type UserCreateWithoutItemsInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -830,6 +853,7 @@ export type UserUncheckedCreateWithoutItemsInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -872,6 +896,7 @@ export type UserUpdateWithoutItemsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -898,6 +923,7 @@ export type UserUncheckedUpdateWithoutItemsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -924,6 +950,7 @@ export type UserCreateWithoutSwapRequestsSentInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -950,6 +977,7 @@ export type UserUncheckedCreateWithoutSwapRequestsSentInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -981,6 +1009,7 @@ export type UserCreateWithoutSwapRequestsReceivedInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1007,6 +1036,7 @@ export type UserUncheckedCreateWithoutSwapRequestsReceivedInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1049,6 +1079,7 @@ export type UserUpdateWithoutSwapRequestsSentInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1075,6 +1106,7 @@ export type UserUncheckedUpdateWithoutSwapRequestsSentInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1112,6 +1144,7 @@ export type UserUpdateWithoutSwapRequestsReceivedInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1138,6 +1171,7 @@ export type UserUncheckedUpdateWithoutSwapRequestsReceivedInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1164,6 +1198,7 @@ export type UserCreateWithoutPointsHistoryInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1190,6 +1225,7 @@ export type UserUncheckedCreateWithoutPointsHistoryInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1232,6 +1268,7 @@ export type UserUpdateWithoutPointsHistoryInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1258,6 +1295,7 @@ export type UserUncheckedUpdateWithoutPointsHistoryInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1284,6 +1322,7 @@ export type UserCreateWithoutReportsInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1310,6 +1349,7 @@ export type UserUncheckedCreateWithoutReportsInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1352,6 +1392,7 @@ export type UserUpdateWithoutReportsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1378,6 +1419,7 @@ export type UserUncheckedUpdateWithoutReportsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1404,6 +1446,7 @@ export type UserCreateWithoutNotificationsInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1430,6 +1473,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1472,6 +1516,7 @@ export type UserUpdateWithoutNotificationsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1498,6 +1543,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1524,6 +1570,7 @@ export type UserCreateWithoutConversationsInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1550,6 +1597,7 @@ export type UserUncheckedCreateWithoutConversationsInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1592,6 +1640,7 @@ export type UserUpdateWithoutConversationsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1618,6 +1667,7 @@ export type UserUncheckedUpdateWithoutConversationsInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1644,6 +1694,7 @@ export type UserCreateWithoutMessagesSentInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1670,6 +1721,7 @@ export type UserUncheckedCreateWithoutMessagesSentInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1712,6 +1764,7 @@ export type UserUpdateWithoutMessagesSentInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1738,6 +1791,7 @@ export type UserUncheckedUpdateWithoutMessagesSentInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1764,6 +1818,7 @@ export type UserCreateWithoutLoginHistoriesInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1790,6 +1845,7 @@ export type UserUncheckedCreateWithoutLoginHistoriesInput = {
   bio?: string | null
   phone?: string | null
   googleId?: string | null
+  githubId?: string | null
   provider?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1832,6 +1888,7 @@ export type UserUpdateWithoutLoginHistoriesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1858,6 +1915,7 @@ export type UserUncheckedUpdateWithoutLoginHistoriesInput = {
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  githubId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1987,6 +2045,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   bio?: boolean
   phone?: boolean
   googleId?: boolean
+  githubId?: boolean
   provider?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2015,6 +2074,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   bio?: boolean
   phone?: boolean
   googleId?: boolean
+  githubId?: boolean
   provider?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2033,6 +2093,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   bio?: boolean
   phone?: boolean
   googleId?: boolean
+  githubId?: boolean
   provider?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2051,12 +2112,13 @@ export type UserSelectScalar = {
   bio?: boolean
   phone?: boolean
   googleId?: boolean
+  githubId?: boolean
   provider?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullname" | "email" | "password" | "role" | "points" | "isVerified" | "isBlocked" | "avatar" | "bio" | "phone" | "googleId" | "provider" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullname" | "email" | "password" | "role" | "points" | "isVerified" | "isBlocked" | "avatar" | "bio" | "phone" | "googleId" | "githubId" | "provider" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   items?: boolean | Prisma.User$itemsArgs<ExtArgs>
   swapRequestsSent?: boolean | Prisma.User$swapRequestsSentArgs<ExtArgs>
@@ -2098,6 +2160,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     bio: string | null
     phone: string | null
     googleId: string | null
+    githubId: string | null
     provider: string | null
     createdAt: Date
     updatedAt: Date
@@ -2545,6 +2608,7 @@ export interface UserFieldRefs {
   readonly bio: Prisma.FieldRef<"User", 'String'>
   readonly phone: Prisma.FieldRef<"User", 'String'>
   readonly googleId: Prisma.FieldRef<"User", 'String'>
+  readonly githubId: Prisma.FieldRef<"User", 'String'>
   readonly provider: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>

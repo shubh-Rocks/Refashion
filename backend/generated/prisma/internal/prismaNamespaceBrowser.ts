@@ -92,6 +92,7 @@ export const UserScalarFieldEnum = {
   bio: 'bio',
   phone: 'phone',
   googleId: 'googleId',
+  githubId: 'githubId',
   provider: 'provider',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -115,7 +116,8 @@ export const ItemScalarFieldEnum = {
   rejectReason: 'rejectReason',
   userId: 'userId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  conversationId: 'conversationId'
 } as const
 
 export type ItemScalarFieldEnum = (typeof ItemScalarFieldEnum)[keyof typeof ItemScalarFieldEnum]
@@ -181,7 +183,8 @@ export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[k
 export const ConversationScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  itemId: 'itemId'
 } as const
 
 export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
