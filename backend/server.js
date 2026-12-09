@@ -9,6 +9,7 @@ import authRoutes from "./src/routes/auth.route.js";
 import adminRoutes from "./src/routes/admin.route.js";
 import userRoutes from "./src/routes/user.route.js";
 import imageKitRoute from "./src/routes/imageKit.route.js";
+import chatRoutes from "./src/routes/chat.route.js";
 import errorHandler from "./src/middlewares/errorHandler.js";
 import passport from "passport";
 const app = express();
@@ -39,6 +40,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/imageKitUpload", imageKitRoute);
+app.use("/api/chat", chatRoutes);
 
 app.use(errorHandler);
 
