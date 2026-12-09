@@ -196,13 +196,15 @@ model Notification {
 // CHAT MODELS
 
 model Conversation {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
+  id           String                    @id @default(cuid())
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+  itemId       String?
   participants ConversationParticipant[]
   messages     Message[]
 
+  @@index([itemId])
+  @@index([updatedAt])
   @@map("conversations")
 }
 
@@ -217,6 +219,7 @@ model ConversationParticipant {
   joinedAt DateTime @default(now())
 
   @@unique([conversationId, userId])
+  @@index([userId])
   @@map("conversation_participants")
 }
 
