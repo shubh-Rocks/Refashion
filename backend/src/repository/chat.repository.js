@@ -131,16 +131,16 @@ class ChatRepository {
     });
   }
 
-  findMessages(conversationId, { skip, take }) {
+  findMessagesCursor(conversationId, { limit, cursor }) {
     return prisma.message.findMany({
       where: {
         conversationId,
       },
-      orderBy: {
-        createdAt: "desc",
-      },
-      skip,
-      take,
+      take: limit + 1,
+      ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+
       include: {
         sender: {
           select: {
