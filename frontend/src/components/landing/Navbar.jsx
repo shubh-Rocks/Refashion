@@ -2,13 +2,17 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
+  Bell,
+  ChartArea,
   Coins,
   Heart,
   LogOut,
   Menu,
+  MessageCircle,
   Plus,
   Repeat,
   Settings,
+  ShoppingCart,
   User,
   X,
 } from "lucide-react";
@@ -94,6 +98,18 @@ export default function Navbar() {
         <div className="hidden items-center gap-6 md:flex">
           {isAuthenticated ? (
             <>
+              <a href="/user/cart">
+                <ShoppingCart className="text-green-800" />
+              </a>
+
+              <a href="/user/messages">
+                <MessageCircle className="text-green-800" />
+              </a>
+
+              <a href="/user/notifications">
+                <Bell className="text-green-800" />
+              </a>
+
               <a
                 href="/user/list-items"
                 className="inline-flex items-center gap-2 rounded-md bg-forest px-3 py-1.5 font-medium text-sm text-cream transition hover:bg-forest/90"
