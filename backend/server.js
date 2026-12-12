@@ -1,4 +1,6 @@
 import "dotenv/config";
+import http from "http";
+import { initSocket } from "./src/configs/socket.js";
 import express from "express";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
@@ -12,7 +14,10 @@ import imageKitRoute from "./src/routes/imageKit.route.js";
 import chatRoutes from "./src/routes/chat.route.js";
 import errorHandler from "./src/middlewares/errorHandler.js";
 import passport from "passport";
+
 const app = express();
+const server = http.createServer(app);
+const port = process.env.PORT || 5000;
 
 app.use(helmet());
 
@@ -44,6 +49,8 @@ app.use("/api/chat", chatRoutes);
 
 app.use(errorHandler);
 
-app.listen(5000, () => {
-  console.log("server is running in port:", 5000);
+initSocket(server);
+
+server.listen(port, () => {
+  console.log(`server is running in port:${port}`);
 });
