@@ -1,12 +1,15 @@
 import { Router } from "express";
-import { sendMessageSchema, startConversationSchema } from "../validations/chat.validation.js";
+import {
+  sendMessageSchema,
+  startConversationSchema,
+} from "../validations/chat.validation.js";
 import validate from "../middlewares/validate.middleware.js";
 import { chatController } from "../controller/chat.controller.js";
-import { isAuthenticated } from "../middlewares/auth.middleware.js";
+import { authorize, isAuthenticated } from "../middlewares/auth.middleware.js";
 
 const router = Router();
 
-router.use(isAuthenticated, "USER");
+router.use(isAuthenticated, authorize("USER"));
 
 router.post(
   "/converstaions",
