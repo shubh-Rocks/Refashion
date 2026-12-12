@@ -74,6 +74,11 @@ class ChatService {
     if (!isPart) throw new Error("Not a participant of this conversation");
     return await chatRepository.markRead(conversationId, userId);
   }
+
+  async assertParticipant(conversationId, userId) {
+    return chatRepository.isParticipants(conversationId, userId);
+  }
+  
 }
 
 export const chatService = new ChatService();
