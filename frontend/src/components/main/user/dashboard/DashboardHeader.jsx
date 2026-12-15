@@ -3,10 +3,24 @@
 import { useAuthStore } from "@/store/authStore";
 import { ArrowRight, Plus, Repeat } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import PaymentPopup from "./PaymentPopup";
 
 export default function DashboardHeader() {
   const { user } = useAuthStore();
   const firstName = user?.fullname?.trim().split(/\s+/)[0] || "there";
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handlePaymentSubmit = async (validAmount) => {
+    try {
+      setIsSubmitting(true);
+      setIsOpen(false);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <header className="w-full flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-10 p-3 sm:p-4">
@@ -74,10 +88,17 @@ export default function DashboardHeader() {
         <div className="flex items-end shrink-0">
           <button
             type="button"
+            onClick={()=>setIsOpen(true)}
             className="bg-mustard hover:bg-mustard/90 rounded-lg px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm text-forest font-semibold transition-colors cursor-pointer whitespace-nowrap"
           >
             Add Points
           </button>
+          <PaymentPopup
+            isOpen={isOpen}
+            onClose={() => setIsOpen(false)}
+            onSubmit={handlePaymentSubmit}
+            isSubmitting={isSubmitting}
+          />
         </div>
       </div>
     </header>
