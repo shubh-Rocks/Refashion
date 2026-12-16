@@ -32,12 +32,28 @@ enum SwapStatus {
   COMPLETED
 }
 
+enum TopupStatus {
+  CREATED
+  PAID
+  FAILED
+  EXPIRED
+}
+
 enum PointsType {
-  EARN_LISTING
-  EARN_SWAP
-  SPEND_REDEEM
-  ADMIN_ADJUSTMENT
-  BONUS
+  CREDIT
+  DEBIT
+}
+
+enum PointsSource {
+  TOPUP
+  PURCHASE
+  REFUND
+}
+
+enum WebhookStatus {
+  RECEIVED
+  PROCESSED
+  FAILED
 }
 
 enum ReportStatus {
@@ -72,12 +88,14 @@ model User {
   items                Item[]
   swapRequestsSent     SwapRequest[]             @relation("SwapRequester")
   swapRequestsReceived SwapRequest[]             @relation("SwapOwner")
-  pointsHistory        PointsTransaction[]
+  walletHistory        WalletTransaction[]
   reports              Report[]                  @relation("Reporter")
   notifications        Notification[]
   messagesSent         Message[]                 @relation("Sender")
   conversations        ConversationParticipant[]
   loginHistories       LoginHistory[]
+  wallets              Wallet[]
+  walletTopups         WalletTopup[]
 
   @@map("users")
 }
@@ -140,24 +158,80 @@ model SwapRequest {
   @@map("swap_requests")
 }
 
-model PointsTransaction {
-  id           String     @id @default(cuid())
+model Wallet {
+  id      String @id @default(cuid())
+  balance Int    @default(0)
+  userId  String @unique
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  walletTopups       WalletTopup[]
+  walletTransactions WalletTransaction[]
+
+  @@map("wallets")
+}
+
+model WalletTopup {
+  id       String @id @default(cuid())
+  walletId String
+  userId   String
+
+  amount Int
+  points Int
+
+  status            TopupStatus @default(CREATED)
+  razorpayOrderId   String      @unique
+  razorpayPaymentId String?     @unique
+  failureReason     String?
+  expiresAt         DateTime
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+  @@map("wallet_topups")
+}
+
+model WalletTransaction {
+  id           String       @id @default(cuid())
+  userId       String
+  walletId     String
   type         PointsType
-  amount       Int // Positive = credit, Negative = debit
+  source       PointsSource
+  amount       Int
   balanceAfter Int
+  referenceId  String
   description  String?
 
-  userId String
-  user   User   @relation(fields: [userId], references: [id])
-
-  // Optional references
-  itemId String?
-  swapId String?
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
 
+  @@unique([source, referenceId])
+  @@index([walletId, createdAt])
   @@index([userId])
-  @@map("points_transactions")
+  @@map("wallet_transactions")
+}
+
+model webhookEvent {
+  id        String        @id @default(cuid())
+  eventId   String        @unique
+  eventType String
+  payload   Json
+  status    WebhookStatus @default(RECEIVED)
+
+  processedAt DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([eventType])
+  @@map("webhook_events")
 }
 
 model Report {
@@ -219,7 +293,7 @@ model ConversationParticipant {
   userId String
   user   User   @relation(fields: [userId], references: [id])
 
-  joinedAt  DateTime  @default(now())
+  joinedAt   DateTime  @default(now())
   lastReadAt DateTime?
 
   @@unique([conversationId, userId])
@@ -253,9 +327,9 @@ model LoginHistory {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   ipAddress String?
-  userAgent String? // Browser + Device info
-  status    String // "SUCCESS" or "FAILED"
-  location  String? // Optional (e.g. "Delhi, India")
+  userAgent String?
+  status    String
+  location  String?
 
   createdAt DateTime @default(now())
 
