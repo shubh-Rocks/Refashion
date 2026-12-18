@@ -1,8 +1,8 @@
-# ReWear
+# Refashion
 
 > Swap your style. Save the circle.
 
-ReWear is a clothing reuse marketplace in which people can list pre-loved clothing, discover items, arrange swaps, and use points for item exchanges. The project combines a Next.js web app with an Express API, PostgreSQL data storage, Redis-backed sessions and OTPs, ImageKit uploads, and Socket.IO chat.
+Refashion is a clothing reuse marketplace in which people can list pre-loved clothing, discover items, arrange swaps, and use points for item exchanges. The project combines a Next.js web app with an Express API, PostgreSQL data storage, Redis-backed sessions and OTPs, ImageKit uploads, and Socket.IO chat.
 
 This repository is an active build. The README distinguishes working foundations from planned product scope: several screens and data models are present, while some marketplace flows and wallet operations are not yet wired end to end.
 
@@ -22,7 +22,7 @@ This repository is an active build. The README distinguishes working foundations
 
 ## What is in the project
 
-ReWear is designed as a peer-to-peer (C2C) clothing exchange platform. Members can create listings with photos, browse approved items, contact listing owners, and ultimately trade directly or redeem items with points. Administrators review listings, manage accounts, and process reports.
+Refashion is designed as a peer-to-peer (C2C) clothing exchange platform. Members can create listings with photos, browse approved items, contact listing owners, and ultimately trade directly or redeem items with points. Administrators review listings, manage accounts, and process reports.
 
 The current repository includes authentication and session infrastructure, listing submission and image upload flows, administrative moderation pages and API routes, and one-to-one conversations backed by REST and Socket.IO. The browse, item details, wallet, swap, and checkout experience is still being developed.
 
