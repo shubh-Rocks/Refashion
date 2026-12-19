@@ -12,6 +12,32 @@ class WalletRepository {
       },
     });
   }
+
+  async claimTopup(tx, topupId, razorpayPaymentId) {
+    return tx.walletTopup.updateMany({
+      where: { id: topupId, status: { in: ["CREATED", "EXPIRED"] } },
+    });
+  }
+
+  async findTopupByOrderId(tx, razorpayOrderId) {
+    return tx.walletTopup.findUnique({
+      where: { razorpayOrderId },
+    });
+  }
+
+  async creditPoints(points, walletId, tx) {
+    return await tx.wallet.update({
+      where: { id: walletId },
+      data: { balance: { increment: points } },
+      select: { balance: true },
+    });
+  }
+
+  async createLedgerEntry(tx, data) {
+    return tx.walletTransaction.create({
+      data,
+    });
+  }
 }
 
 export const walletRepository = new WalletRepository();
