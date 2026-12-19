@@ -12,6 +12,7 @@ import adminRoutes from "./src/routes/admin.route.js";
 import userRoutes from "./src/routes/user.route.js";
 import imageKitRoute from "./src/routes/imageKit.route.js";
 import chatRoutes from "./src/routes/chat.route.js";
+import walletRoutes from "./src/routes/wallet.route.js";
 import errorHandler from "./src/middlewares/errorHandler.js";
 import passport from "passport";
 
@@ -46,6 +47,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/imageKitUpload", imageKitRoute);
 app.use("/api/chat", chatRoutes);
+app.use("/api/wallet", walletRoutes);
 
 app.use(errorHandler);
 
