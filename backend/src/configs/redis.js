@@ -1,5 +1,7 @@
 import Redis from "ioredis";
 
+/** @type {import("ioredis").Redis} */
+
 const redis = new Redis(process.env.REDIS_URL || "redis://localhost:6379", {
   maxRetriesPerRequest: null,
   enableReadyCheck: false,
@@ -14,6 +16,9 @@ redis.set = function (key, value, ...args) {
 
     if (opts.EX) extra.push("EX", opts.EX);
     if (opts.PX) extra.push("PX", opts.PX);
+    if (opts.NX) extra.push("NX");
+    if (opts.XX) extra.push("XX");
+    if (opts.GET) extra.push("GET");
     if (cb) extra.push(cb);
 
     return originalSet(key, value, ...extra);

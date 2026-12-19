@@ -41,7 +41,6 @@ export const ratelimitter = (capacity = 5, windowSeconds = 60) => {
 
   return async (req, res, next) => {
     try {
-      // 1. Correct header spelling:
       const ip = req.headers["x-forwarded-for"]?.split(",")[0] || req.ip;
       const key = `req:${req.path}:${ip}`;
       const now = Date.now() / 1000;
