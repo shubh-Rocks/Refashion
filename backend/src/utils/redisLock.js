@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import redis from "../configs/redis.js";
 import { REDIS_KEYS, REDIS_TTL } from "./wallet.constants.js";
+import { ApiError } from "./ApiError.js";
 
 const RELEASE_SCRIPT = `
 if redis.call("get", KEYS[1]) == ARGV[1] then 
@@ -18,7 +19,7 @@ export async function releaseLock(key, token) {
   await redis.eval(RELEASE_SCRIPT, 1, key, token);
 }
 
-export async function witLock(key, token, fn) {
+export async function withLock(key, token, fn) {
   const token = await acquireLock(key, ttlSeconds);
   if (!token) {
     throw new ApiError(401, "Request already in progress, please verify it ");
