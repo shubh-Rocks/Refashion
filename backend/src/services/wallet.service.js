@@ -67,7 +67,7 @@ class WalletService {
           walletId: wallet.id,
           userId,
           amount,
-          points,
+          paise,
           razorpayOrderId: order.id,
           status: "CREATED",
           expiredAt,

@@ -13,6 +13,7 @@ import userRoutes from "./src/routes/user.route.js";
 import imageKitRoute from "./src/routes/imageKit.route.js";
 import chatRoutes from "./src/routes/chat.route.js";
 import walletRoutes from "./src/routes/wallet.route.js";
+import webhookRoute from "./src/routes/webhook.route.js";
 import errorHandler from "./src/middlewares/errorHandler.js";
 import passport from "passport";
 
@@ -28,6 +29,8 @@ app.use(
     credentials: true,
   }),
 );
+
+app.use("/api/webhooks", webhookRoute);
 
 app.use(express.json());
 app.use(cookieParser());
