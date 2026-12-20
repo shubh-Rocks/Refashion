@@ -6,7 +6,6 @@ import { paymentEntitySchema } from "../validations/wallet.validation.js";
 import { walletService } from "./wallet.service.js";
 
 class WebhookService {
-    
   async handleEvent(eventId, eventType, payload) {
     const isNew = await markEventProcessing(eventId);
     if (!isNew) return { status: "DUPLICATE" };
@@ -38,12 +37,12 @@ class WebhookService {
           }
           const { id, order_id, amount } = parsed.data;
 
-          const credit = await walletService.creditService(
-            order_id,
-            id,
-            amount,
+          const credit = await walletService.creditService({
+            razorpayOrderId: order_id,
+            razorpayPaymentId: id,
+            paidAmount: amount,
             undefined,
-          );
+          });
 
           result = { status: "PROCESSED", credit: credit.status };
           break;
