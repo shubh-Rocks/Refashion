@@ -1,7 +1,17 @@
 import prisma from "../configs/prisma.js";
+import { razorpay } from "../configs/razorpay.js";
 import { walletRepository } from "../repository/wallet.repossitory.js";
 import { ApiError } from "../utils/ApiError.js";
 import { verifyPaymentSignature } from "../utils/razorpaySignature.js";
+import { withLock } from "../utils/redisLock.js";
+import {
+  getTopupExpiry,
+  paiseToPoints,
+  REDIS_KEYS,
+  REDIS_TTL,
+  rupeesToPaise,
+  wallet,
+} from "../utils/wallet.constants.js";
 
 class WalletService {
   async getWalletPoints(userId) {
@@ -28,6 +38,47 @@ class WalletService {
     );
 
     return { status: result.status };
+  }
+
+  async createOrder(userId, amountInRupees) {
+    return withLock(
+      REDIS_KEYS.topupLock(userId),
+      REDIS_TTL.TOPUP_LOCK_SECONDS,
+      async () => {
+        const amount = rupeesToPaise(amountInRupees);
+        const paise = paiseToPoints(amount);
+        const expiredAt = getTopupExpiry();
+
+        const points = await walletRepository.getWalletPoints(userId);
+
+        let order;
+        try {
+          order = await razorpay.orders.create({
+            amount,
+            currency: wallet.CURRENCEY,
+            receipt: `topup_${Date.now()}_${userId.slice(-8)}`,
+            notes: { userId },
+          });
+        } catch (err) {
+          console.error("Razorpay order create failed:", err?.error || err);
+          throw new ApiError(502, "Payment service unavailble ,try again");
+        }
+        await walletRepository.createTopup({
+          walletId: wallet.id,
+          userId,
+          amount,
+          points,
+          razorpayOrderId: order.id,
+          status: "CREATED",
+          expiredAt,
+        });
+        return {
+          orderId: order.id,
+          amount: order.amount,
+          keyId: process.env.RAZORPAY_KEY_ID,
+        };
+      },
+    );
   }
 
   async creditService({

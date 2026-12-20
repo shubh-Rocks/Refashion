@@ -16,6 +16,7 @@ class WalletRepository {
   async claimTopup(tx, topupId, razorpayPaymentId) {
     return tx.walletTopup.updateMany({
       where: { id: topupId, status: { in: ["CREATED", "EXPIRED"] } },
+      data: { status: "PAID", razorpayPaymentId },
     });
   }
 
@@ -37,6 +38,10 @@ class WalletRepository {
     return tx.walletTransaction.create({
       data,
     });
+  }
+
+  async createTopup(data) {
+    return prisma.walletTopup.create({ data });
   }
 }
 
