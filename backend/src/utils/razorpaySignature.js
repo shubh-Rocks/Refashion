@@ -13,10 +13,10 @@ function safeCompare(expected, received) {
   return crypto.timingSafeEqual(a, b);
 }
 
-export function verifyPaymentSignature({ orderId, PaymentId, signature }) {
+export function verifyPaymentSignature({ orderId, paymentId, signature }) {
   const expected = crypto
     .createHmac("sha256", process.env.RAZORPAY_PRIVATE_KEY)
-    .update(`${orderId}|${PaymentId}`)
+    .update(`${orderId}|${paymentId}`)
     .digest("hex");
 
   return safeCompare(expected, signature);

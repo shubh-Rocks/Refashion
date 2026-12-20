@@ -1,13 +1,41 @@
 import prisma from "../configs/prisma.js";
 import { walletRepository } from "../repository/wallet.repossitory.js";
 import { ApiError } from "../utils/ApiError.js";
+import { verifyPaymentSignature } from "../utils/razorpaySignature.js";
 
 class WalletService {
   async getWalletPoints(userId) {
     return await walletRepository.getWalletPoints(userId);
   }
 
-  async creditService(razorpayOrderId, razorpayPaymentId, paidAmount, userId) {
+  async verifyPayment(userId, body) {
+    const { razorpay_Order_Id, razorpay_Payment_Id, razorpay_Signature } = body;
+
+    const isValid = verifyPaymentSignature({
+      orderId: razorpay_Order_Id,
+      paymentId: razorpay_Payment_Id,
+      signature: razorpay_Signature,
+    });
+    if (!isValid) {
+      throw new ApiError(400, "Invalid payment signature");
+    }
+
+    const result = await this.creditService(
+      orderId,
+      paymentId,
+      undefined,
+      userId,
+    );
+
+    return { status: result.status };
+  }
+
+  async creditService({
+    razorpayOrderId,
+    razorpayPaymentId,
+    paidAmount,
+    userId,
+  }) {
     try {
       return await prisma.$transaction(async (tx) => {
         const topup = await walletRepository.findTopupByOrderId(
@@ -40,7 +68,7 @@ class WalletService {
         const wallet = await walletRepository.creditPoints(
           tx,
           topup.walletId,
-          topup.walletId,
+          topup.points,
         );
 
         await walletRepository.createLedgerEntry(tx, {
@@ -61,7 +89,6 @@ class WalletService {
       throw err;
     }
   }
-  
 }
 
 export const walletService = new WalletService();
