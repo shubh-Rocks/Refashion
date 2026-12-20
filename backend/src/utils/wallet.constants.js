@@ -22,14 +22,11 @@ export const WEBHOOK_EVENT = {
   PAYMENT_FAILED: "payment.failed",
 };
 
-export const rupeesToPaise = (rupees) => {
+export const rupeesToPaise = (rupees) =>
   Math.round(rupees * wallet.PAISE_PER_RUPEE);
-};
 
-export const paiseToPoints = (paise) => {
+export const paiseToPoints = (paise) =>
   Math.floor(paise / wallet.PAISE_PER_RUPEE) * wallet.POINTS_PER_RUPEE;
-};
 
-export const getTopupExpiry = () => {
+export const getTopupExpiry = () =>
   new Date(Date.now() + wallet.TOPUP_EXPIRY_MINUTES * 60 * 1000);
-};

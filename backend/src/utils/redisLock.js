@@ -19,7 +19,7 @@ export async function releaseLock(key, token) {
   await redis.eval(RELEASE_SCRIPT, 1, key, token);
 }
 
-export async function withLock(key, token, fn) {
+export async function withLock(key, ttlSeconds, fn) {
   const token = await acquireLock(key, ttlSeconds);
   if (!token) {
     throw new ApiError(401, "Request already in progress, please verify it ");

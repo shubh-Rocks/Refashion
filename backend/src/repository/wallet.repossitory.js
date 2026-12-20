@@ -26,7 +26,7 @@ class WalletRepository {
     });
   }
 
-  async creditPoints(points, walletId, tx) {
+  async creditPoints(tx, walletId, points) {
     return await tx.wallet.update({
       where: { id: walletId },
       data: { balance: { increment: points } },

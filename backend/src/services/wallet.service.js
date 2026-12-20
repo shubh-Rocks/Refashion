@@ -19,23 +19,22 @@ class WalletService {
   }
 
   async verifyPayment(userId, body) {
-    const { razorpay_Order_Id, razorpay_Payment_Id, razorpay_Signature } = body;
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = body;
 
     const isValid = verifyPaymentSignature({
-      orderId: razorpay_Order_Id,
-      paymentId: razorpay_Payment_Id,
-      signature: razorpay_Signature,
+      orderId: razorpay_order_id,
+      paymentId: razorpay_payment_id,
+      signature: razorpay_signature,
     });
     if (!isValid) {
       throw new ApiError(400, "Invalid payment signature");
     }
 
-    const result = await this.creditService(
-      orderId,
-      paymentId,
-      undefined,
+    const result = await this.creditService({
+      razorpayOrderId: razorpay_order_id,
+      razorpayPaymentId: razorpay_payment_id,
       userId,
-    );
+    });
 
     return { status: result.status };
   }
@@ -46,10 +45,10 @@ class WalletService {
       REDIS_TTL.TOPUP_LOCK_SECONDS,
       async () => {
         const amount = rupeesToPaise(amountInRupees);
-        const paise = paiseToPoints(amount);
-        const expiredAt = getTopupExpiry();
+        const points = paiseToPoints(amount);
+        const expiresAt = getTopupExpiry();
 
-        const points = await walletRepository.getWalletPoints(userId);
+        const wallet = await walletRepository.getWalletPoints(userId);
 
         let order;
         try {
@@ -67,10 +66,10 @@ class WalletService {
           walletId: wallet.id,
           userId,
           amount,
-          paise,
+          points,
           razorpayOrderId: order.id,
           status: "CREATED",
-          expiredAt,
+          expiresAt,
         });
         return {
           orderId: order.id,

@@ -7,7 +7,7 @@ const router = Router();
 router.use(isAuthenticated, authorize("USER"));
 
 router.get("/points", walletController.walletPoints);
-router.post("/topup/order", walletController);
+router.post("/topup/order", walletController.createTopup);
 router.post("/topup/verify", walletController.verifyTopup);
 
 export default router;
