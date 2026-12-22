@@ -5,9 +5,12 @@ import { ArrowRight, Plus, Repeat } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import PaymentPopup from "./PaymentPopup";
+import { useWalletData } from "@/hooks/useWalletData";
 
 export default function DashboardHeader() {
   const { user } = useAuthStore();
+  const { query } = useWalletData();
+  const points = query?.data?.balance;
   const firstName = user?.fullname?.trim().split(/\s+/)[0] || "there";
 
   const [isOpen, setIsOpen] = useState(false);
@@ -73,7 +76,7 @@ export default function DashboardHeader() {
           </h2>
 
           <p className="text-4xl sm:text-5xl font-bold text-white leading-none">
-            420
+            {points}
           </p>
 
           <Link
@@ -88,7 +91,7 @@ export default function DashboardHeader() {
         <div className="flex items-end shrink-0">
           <button
             type="button"
-            onClick={()=>setIsOpen(true)}
+            onClick={() => setIsOpen(true)}
             className="bg-mustard hover:bg-mustard/90 rounded-lg px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm text-forest font-semibold transition-colors cursor-pointer whitespace-nowrap"
           >
             Add Points
