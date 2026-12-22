@@ -48,7 +48,7 @@ class WalletService {
         const points = paiseToPoints(amount);
         const expiresAt = getTopupExpiry();
 
-        const wallet = await walletRepository.getWalletPoints(userId);
+        const walletPoints = await walletRepository.getWalletPoints(userId);
 
         let order;
         try {
@@ -63,7 +63,7 @@ class WalletService {
           throw new ApiError(502, "Payment service unavailble ,try again");
         }
         await walletRepository.createTopup({
-          walletId: wallet.id,
+          walletId: walletPoints.id,
           userId,
           amount,
           points,
@@ -74,7 +74,7 @@ class WalletService {
         return {
           orderId: order.id,
           amount: order.amount,
-          keyId: process.env.RAZORPAY_KEY_ID,
+          keyId: process.env.RAZORPAY_PUBLIC_KEY,
         };
       },
     );
@@ -87,53 +87,60 @@ class WalletService {
     userId,
   }) {
     try {
-      return await prisma.$transaction(async (tx) => {
-        const topup = await walletRepository.findTopupByOrderId(
-          tx,
-          razorpayOrderId,
-        );
+      return await prisma.$transaction(
+        async (tx) => {
+          const topup = await walletRepository.findTopupByOrderId(
+            tx,
+            razorpayOrderId,
+          );
 
-        if (!topup) {
-          throw new ApiError(404, "Topup not found");
-        }
+          if (!topup) {
+            throw new ApiError(404, "Topup not found");
+          }
 
-        if (userId && topup.userId !== userId) {
-          throw new ApiError(403, "Topup is not belong to this user");
-        }
+          if (userId && topup.userId !== userId) {
+            throw new ApiError(403, "Topup is not belong to this user");
+          }
 
-        if (paidAmount !== undefined && paidAmount !== topup.amount) {
-          throw new ApiError(400, "Amount mismatch");
-        }
+          if (paidAmount !== undefined && paidAmount !== topup.amount) {
+            throw new ApiError(400, "Amount mismatch");
+          }
 
-        const claimed = await walletRepository.claimTopup(
-          tx,
-          topup.id,
-          razorpayPaymentId,
-        );
+          const claimed = await walletRepository.claimTopup(
+            tx,
+            topup.id,
+            razorpayPaymentId,
+          );
 
-        if (claimed.count === 0) {
-          return { status: "ALREADY_PROCESSED" };
-        }
+          if (claimed.count === 0) {
+            return { status: "ALREADY_PROCESSED" };
+          }
 
-        const wallet = await walletRepository.creditPoints(
-          tx,
-          topup.walletId,
-          topup.points,
-        );
+          const wallet = await walletRepository.creditPoints(
+            tx,
+            topup.walletId,
+            topup.points,
+          );
 
-        await walletRepository.createLedgerEntry(tx, {
-          walletId: topup.walletId,
-          userId: topup.userId,
-          type: "CREDIT",
-          source: "TOPUP",
-          amount: topup.points,
-          balanceAfter: wallet.balance,
-          referenceId: topup.id,
-          description: `wallet recharge of Rs ${topup.amount / 100}`,
-        });
+          await walletRepository.createLedgerEntry(tx, {
+            walletId: topup.walletId,
+            userId: topup.userId,
+            type: "CREDIT",
+            source: "TOPUP",
+            amount: topup.points,
+            balanceAfter: wallet.balance,
+            referenceId: topup.id,
+            description: `wallet recharge of Rs ${topup.amount / 100}`,
+          });
 
-        return { status: "CREDITED", balance: wallet.balance };
-      });
+          return { status: "CREDITED", balance: wallet.balance };
+        },
+
+        {
+          maxWait: 10000,
+          timeout: 15000,
+        },
+      );
     } catch (err) {
       if (err.code === "P2002") return { status: "ALREADY_PROCESSED" };
       throw err;

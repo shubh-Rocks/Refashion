@@ -21,9 +21,10 @@ class WalletController {
 
   async createTopup(req, res, next) {
     try {
-      const userId = req.session.user.id;
+      const userId = req.session?.user?.id;
       const parsed = amountAdd.safeParse(req.body);
-      if (!parsed) throw new ApiError(400, parsed.error.issues[0].message);
+      if (!parsed.success)
+        throw new ApiError(400, parsed.error.issues[0].message);
 
       const data = await walletService.createOrder(userId, parsed.data.amount);
 
@@ -42,11 +43,11 @@ class WalletController {
       console.log("body:", req.body);
       const parsed = verifyTopupSchema.safeParse(req.body);
       if (!parsed.success) {
-        throw new ApiError(400, parsed.error.issues[0].message);
+        throw new ApiError(400, parsed.error.issues[0]?.message);
       }
 
       const result = await walletService.verifyPayment(userId, parsed.data);
-      return res.status(201).json({
+      return res.status(200).json({
         message: "Payment verified",
         data: result,
       });
