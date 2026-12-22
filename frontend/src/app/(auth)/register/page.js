@@ -8,11 +8,12 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
 import Logo from "@/components/landing/Logo";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { setLoading, isLoading, setUser } = useAuthStore();
-
+  const [showPassword, setShowPassword] = useState(false);
   const {
     register,
     handleSubmit,
@@ -23,7 +24,8 @@ export default function RegisterPage() {
   });
 
   const handleGoogleSignup = () => {
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
     window.location.assign(`${apiBase.replace(/\/$/, "")}/auth/google`);
   };
 
@@ -157,11 +159,24 @@ export default function RegisterPage() {
             </label>
             <div className="relative">
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
+                id="password"
                 placeholder="At least 8 characters"
                 className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#134e2c] bg-white pr-10"
                 {...register("password")}
               />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#6f9a7e] transition hover:text-[#14603c]"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-5 w-5" />
+                ) : (
+                  <Eye className="h-5 w-5" />
+                )}
+              </button>
             </div>
             {errors.password && (
               <p className="text-sm text-red-500 mt-1">
@@ -174,12 +189,26 @@ export default function RegisterPage() {
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Confirm password
             </label>
-            <input
-              type="password"
-              placeholder="Repeat your password"
-              className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#134e2c] bg-white"
-              {...register("confirmPassword")}
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Repeat your password"
+                className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#134e2c] bg-white"
+                {...register("confirmPassword")}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#6f9a7e] transition hover:text-[#14603c]"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-5 w-5" />
+                ) : (
+                  <Eye className="h-5 w-5" />
+                )}
+              </button>
+            </div>
+
             {errors.confirmPassword && (
               <p className="text-sm text-red-500 mt-1">
                 {errors.confirmPassword.message}

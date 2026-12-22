@@ -1,27 +1,31 @@
 @import "tailwindcss";
- 
+
 @theme inline {
-  --color-forest: #135F39;
-  --color-lime: #B2C16D;
+  --color-forest: #135f39;
+  --color-lime: #b2c16d;
   --color-cream: #fcfaf1;
-  --color-mustard: #E1B359;
-  --color-ink: #131E14;
-  --color-sand: #F3F1DE;
-  --color-sage: #4F6451;
-  --color-moss: #CBD6BD;
-  --color-danger: #E7000B;
+  --color-mustard: #e1b359;
+  --color-ink: #131e14;
+  --color-sand: #f3f1de;
+  --color-sage: #4f6451;
+  --color-moss: #cbd6bd;
+  --color-danger: #e7000b;
   --font-display: var(--font-outfit), sans-serif;
   --font-sans: var(--font-figtree), sans-serif;
 }
- 
+
 body {
   background: var(--color-cream);
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
- 
+
 :focus-visible {
   outline: 2px solid var(--color-mustard);
   outline-offset: 2px;
 }
- 
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}

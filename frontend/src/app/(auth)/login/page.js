@@ -7,6 +7,8 @@ import { loginSchema } from "@/validations/auth.validation";
 import { useAuthStore } from "@/store/authStore";
 import { authService } from "@/services/auth.service";
 import Logo from "@/components/landing/Logo";
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,7 +22,7 @@ export default function LoginPage() {
   } = useForm({
     resolver: zodResolver(loginSchema),
   });
-
+  const [showPassword, setShowPassword] = useState(false);
   const onSubmit = async (data) => {
     setLoading(true);
     try {
@@ -29,7 +31,7 @@ export default function LoginPage() {
       if (res.data.user.role === "ADMIN") {
         router.push("/admin/dashboard");
       } else {
-        router.push("/user");
+        router.push("/user/dashboard");
       }
     } catch (err) {
       setError("root", {
@@ -151,13 +153,24 @@ export default function LoginPage() {
             </div>
             <div className="relative">
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 id="password"
                 placeholder="At least 8 characters"
                 autoComplete="current-password"
                 {...register("password")}
-                className={`${inputClass(errors.password)}`}
+                className={`${inputClass(errors.password)} pr-11`}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#6f9a7e] transition hover:text-[#14603c]"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-5 w-5" />
+                ) : (
+                  <Eye className="h-5 w-5" />
+                )}
+              </button>
             </div>
             {errors.password && (
               <p className="mt-1 text-xs text-[#b3392b]">
