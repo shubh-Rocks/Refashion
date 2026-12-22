@@ -1,6 +1,6 @@
 export function loadRayzorpayScript() {
   return new Promise((resolve) => {
-    if (typeof window !== "undefined" && window.razorpay) {
+    if (typeof window !== "undefined" && window.Razorpay) {
       return resolve(true);
     }
 
