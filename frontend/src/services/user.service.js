@@ -9,10 +9,10 @@ export const userService = {
     });
     return response;
   },
-  changePassword: async (currentPassword, newPassword) => {
+  changePassword: async (payload) => {
     const response = await apiClient.patch("/user/change/password", {
-      currentPassword,
-      newPassword,
+      currentPassword: payload.currentPassword,
+      newPassword: payload.newPassword,
     });
     return response;
   },
