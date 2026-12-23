@@ -1,6 +1,51 @@
 import { userService } from "../services/user.service.js";
 
 class UserController {
+  async userDetails(req, res, next) {
+    const ALLOWED_DETAIL_FIELDS = ["fullname", "bio", "phone"];
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+      const body = req.body ?? {};
+      const updates = {};
+
+      for (const key of ALLOWED_DETAIL_FIELDS) {
+        if (body[key] !== undefined) {
+          updates[key] = body[key];
+        }
+      }
+
+      if (Object.keys(updates).length === 0) {
+        return res.status(400).json({
+          message: "At least one field (fullname, bio, phone) must be provided",
+        });
+      }
+      await userService.userDetails(userId, updates);
+
+      return res.status(200).json({
+        message: "user detail updated successfully",
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async passwordUpdate(req, res, next) {
+    try {
+      const userId = req.session?.user?.id;
+      const { currentPassword, newPassword } = req.body ?? {};
+      await userService.updatePassword(userId, currentPassword, newPassword);
+
+      return res.status(200).json({
+        message: "password updated successfully",
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async listItems(req, res, next) {
     try {
       const result = await userService.listItem(req.body);

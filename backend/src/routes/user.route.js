@@ -3,6 +3,10 @@ import { authorize, isAuthenticated } from "../middlewares/auth.middleware.js";
 import { userController } from "../controller/user.controller.js";
 import { createListingSchema } from "../validations/userListingItem.validation.js";
 import validate from "../middlewares/validate.middleware.js";
+import {
+  updatePasswordSchema,
+  updateUserDetailsSchema,
+} from "../validations/user.validation.js";
 
 const router = Router();
 
@@ -12,6 +16,18 @@ router.post(
   "/list-item",
   validate(createListingSchema),
   userController.listItems,
+);
+
+router.patch(
+  "/change/user-details",
+  validate(updateUserDetailsSchema),
+  userController.userDetails,
+);
+
+router.patch(
+  "/change/password",
+  validate(updatePasswordSchema),
+  userController.passwordUpdate,
 );
 
 export default router;

@@ -1,6 +1,37 @@
+import prisma from "../configs/prisma.js";
 import { userRepository } from "../repository/user.repository.js";
-
+import bcrypt from "bcryptjs";
 class UserSevice {
+  async userDetails(userId, { fullname, bio, phone }) {
+    return await userRepository.updateUserDetails(userId, {
+      fullname,
+      bio,
+      phone,
+    });
+  }
+
+  async updatePassword(userId, currentPassword, newPassword) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { password: true },
+    });
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    if (!user.password) {
+      throw new Error("Password not found or you have signUp with google");
+    }
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+
+    if (!isMatch) throw new Error("Password do not match");
+
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+
+    return await userRepository.updatePassword(userId, passwordHash);
+  }
+
   async listItem(data) {
     const images = Array.isArray(data.photos)
       ? data.photos.map((photo) => photo.url).filter(Boolean)

@@ -158,6 +158,26 @@ class UserRepository {
       },
     });
   }
+
+  updateUserDetails(userId, { fullname, phone, bio }) {
+    return prisma.user.update({
+      where: { id:  userId },
+      data: { fullname, phone, bio },
+      select: {
+        id: true,
+      },
+    });
+  }
+
+  updatePassword(userId, newPassword) {
+    return prisma.user.update({
+      where: { id: userId },
+      data: { password: newPassword },
+      select: {
+        id: true,
+      },
+    });
+  }
 }
 
 export const userRepository = new UserRepository();
