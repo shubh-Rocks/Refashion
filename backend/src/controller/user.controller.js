@@ -49,10 +49,23 @@ class UserController {
   async listItems(req, res, next) {
     try {
       const result = await userService.listItem(req.body);
-      res.status(201).json({
+
+      return res.status(201).json({
         message: "items listed waiting for approval",
       });
-      return result;
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getFeedItems(req, res, next) {
+    try {
+      const { limit, cursor } = req.query;
+      const result = await userService.getItemsForUser(limit, cursor);
+      return res.status(200).json({
+        message: "items fetched successfully",
+        result,
+      });
     } catch (error) {
       next(error);
     }

@@ -46,6 +46,21 @@ class UserSevice {
       images,
     });
   }
+
+  async getItemsForUser({ limit = 10, cursor } = {}) {
+    const limitNum = Math.min(50, Math.max(Number(limit) || 10));
+
+    const rows = await userRepository.findApprovedItems({
+      limit: limitNum,
+      cursor: cursor || undefined,
+    });
+
+    const hasMore = rows.length > limitNum;
+    const items = hasMore ? rows.slice(0, limitNum) : rows;
+    const nextCursor = hasMore ? items[items.length - 1].id : {};
+
+    return { items, nextCursor };
+  }
 }
 
 export const userService = new UserSevice();

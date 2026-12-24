@@ -30,4 +30,6 @@ router.patch(
   userController.passwordUpdate,
 );
 
+router.get("/items/feed", userController.getFeedItems);
+
 export default router;

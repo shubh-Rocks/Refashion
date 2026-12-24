@@ -161,7 +161,7 @@ class UserRepository {
 
   updateUserDetails(userId, { fullname, phone, bio }) {
     return prisma.user.update({
-      where: { id:  userId },
+      where: { id: userId },
       data: { fullname, phone, bio },
       select: {
         id: true,
@@ -175,6 +175,19 @@ class UserRepository {
       data: { password: newPassword },
       select: {
         id: true,
+      },
+    });
+  }
+
+  findApprovedItems({ limit, cursor }) {
+    return prisma.item.findMany({
+      where: { status: "APPROVED" },
+      take: limit,
+      ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      select: {
+        id: true,
+        title: true,
       },
     });
   }
