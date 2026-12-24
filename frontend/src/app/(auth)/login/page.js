@@ -31,7 +31,7 @@ export default function LoginPage() {
       if (res.data.user.role === "ADMIN") {
         router.push("/admin/dashboard");
       } else {
-        router.push("/user/dashboard");
+        router.push("/user/home");
       }
     } catch (err) {
       setError("root", {

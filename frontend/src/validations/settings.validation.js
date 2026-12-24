@@ -1,7 +1,4 @@
 import { z } from "zod";
-
-import { z } from "zod";
-
 const optionalTrimmed = (min, max, label) =>
   z.preprocess(
     (val) => {
@@ -52,15 +49,8 @@ export const changePasswordSchema = z
       .regex(/[A-Z]/, "Must contain at least 1 uppercase letter")
       .regex(/[a-z]/, "Must contain at least 1 lowercase letter")
       .regex(/[0-9]/, "Must contain at least 1 number"),
-    confirmPassword: z
-      .string({ required_error: "Confirm password is required" })
-      .min(1, "Please confirm your new password"),
   })
   .refine((data) => data.newPassword !== data.currentPassword, {
     path: ["newPassword"],
     message: "New password must be different from your current password",
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords do not match",
   });

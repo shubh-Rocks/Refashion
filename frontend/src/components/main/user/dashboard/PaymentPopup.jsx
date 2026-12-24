@@ -1,5 +1,6 @@
 "use client";
 
+import { useWalletData } from "@/hooks/useWalletData";
 import { amountAdd } from "@/validations/amountAdd.validaton";
 import { useState, useEffect } from "react";
 
@@ -11,6 +12,7 @@ export default function PaymentPopup({
   onSubmit,
   isSubmitting = false,
 }) {
+  const { addPointsMutation } = useWalletData();
   const [amount, setAmount] = useState("");
   const [error, setError] = useState("");
 
@@ -38,19 +40,33 @@ export default function PaymentPopup({
     setError("");
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    const parsed = amountAdd.safeParse({ amount });
 
+    const parsed = amountAdd.safeParse({ amount: Number(amount) });
     if (!parsed.success) {
-      const firstError =
-        parsed.error.issues[0]?.message || "Please enter a valid amount.";
-      setError(firstError);
+      setError(
+        parsed.error.issues[0]?.message || "Enter amount between 10 and 10,000",
+      );
       return;
     }
 
     setError("");
-    await onSubmit?.(parsed.data.amount);
+
+    addPointsMutation.mutate(parsed.data.amount, {
+      onSuccess: (status) => {
+        // status yahan "PAID" ya "PENDING" aayega (useWalletData ke resolve se)
+        onSubmit?.(status);
+        setAmount("");
+        onClose?.();
+      },
+      onError: (err) => {
+        // Payment cancelled, failed, ya script/API error yahan pakda jayega
+        setError(
+          err?.response?.data?.message || err?.message || "Payment failed",
+        );
+      },
+    });
   };
 
   return (
@@ -158,12 +174,14 @@ export default function PaymentPopup({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || addPointsMutation.isPending}
               className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-950/60 transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
-              {isSubmitting ? "Processing..." : "Proceed to Pay"}
+              {isSubmitting || addPointsMutation.isPending
+                ? "Processing..."
+                : "Proceed to Pay"}
             </button>
-          </div>
+          </div>                  
         </form>
       </div>
     </div>

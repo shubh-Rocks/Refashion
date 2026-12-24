@@ -42,12 +42,12 @@ export async function proxy(request) {
     const role = user?.role?.toLowerCase();
 
     if (isPublicPage) {
-      const target = role === "admin" ? "/admin/dashboard" : "/user/dashboard";
+      const target = role === "admin" ? "/admin/dashboard" : "/user/home";
       return NextResponse.redirect(new URL(target, request.url));
     }
 
     if (isAdminPage && role !== "admin") {
-      return NextResponse.redirect(new URL("/user/dashboard", request.url));
+      return NextResponse.redirect(new URL("/user/home", request.url));
     }
 
     if (isUserDashboard && role === "admin") {
