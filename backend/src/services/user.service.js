@@ -47,19 +47,45 @@ class UserSevice {
     });
   }
 
-  async getItemsForUser({ limit = 10, cursor } = {}) {
+  async getItemsForUser({
+    limit = 10,
+    cursor,
+    search,
+    category,
+    condition,
+  } = {}) {
+    const filter = [];
+
+    if (search?.trim()) {
+      const q = search.trim();
+      filter.push({
+        OR: [
+          { title: { contains: q, mode: "insensitive" } },
+          { description: { contains: q, mode: "insenitive" } },
+        ],
+      });
+    }
+
+    if (condition && condition !== "all") {
+      filter.push({ condition });
+    }
+    if (category && category !== "all") {
+      filter.push({ category });
+    }
+
     const limitNum = Math.min(50, Math.max(Number(limit) || 10));
 
     const rows = await userRepository.findApprovedItems({
       limit: limitNum,
       cursor: cursor || undefined,
+      filter,
     });
 
     const hasMore = rows.length > limitNum;
     const items = hasMore ? rows.slice(0, limitNum) : rows;
-    const nextCursor = hasMore ? items[items.length - 1].id : {};
+    const nextCursor = hasMore ? items[items.length - 1].id : null;
 
-    return { items, nextCursor };
+    return { items, nextCursor, hasMore };
   }
 }
 

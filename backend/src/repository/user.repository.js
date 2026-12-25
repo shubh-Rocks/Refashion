@@ -179,12 +179,15 @@ class UserRepository {
     });
   }
 
-  findApprovedItems({ limit, cursor }) {
+  findApprovedItems({ filter, limit, cursor }) {
     return prisma.item.findMany({
-      where: { status: "APPROVED" },
-      take: limit,
+      where: {
+        AND: [{ status: "APPROVED" }, ...(Array.isArray(filter) ? filter : [])],
+      },
+      take: limit + 1,
       ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+
       select: {
         id: true,
         title: true,
