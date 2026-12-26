@@ -20,4 +20,17 @@ export const userService = {
     const response = await apiClient.post("/user/list-item", data);
     return response;
   },
+
+  getItems: async (filters = {}) => {
+    const cleaned = Object.fromEntries(
+      Object.entries(filters).filter(
+        ([, value]) => value !== undefined && value !== null && value !== "",
+      ),
+    );
+    const params = new URLSearchParams(cleaned);
+    const query = params.toString();
+    const url = query ? `/user/items/feed?${query}` : "/user/items/feed";
+    const response = await apiClient.get(url);
+    return response.data;
+  },
 };
