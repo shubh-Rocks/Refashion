@@ -191,6 +191,10 @@ class UserRepository {
       select: {
         id: true,
         title: true,
+        images: true,
+        condition: true,
+        size: true,
+        pointsValue: true,
       },
     });
   }

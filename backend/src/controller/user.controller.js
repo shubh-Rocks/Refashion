@@ -60,11 +60,18 @@ class UserController {
 
   async getFeedItems(req, res, next) {
     try {
-      const { limit, cursor } = req.query;
-      const result = await userService.getItemsForUser(limit, cursor);
+      const { limit, cursor, search, category, condition } = req.query;
+      const cleanSearch = typeof search === "string" ? search.trim() : "";
+      const result = await userService.getItemsForUser({
+        limit,
+        cursor,
+        search: cleanSearch,
+        category: typeof category === "string" ? category : "",
+        condition: typeof condition === "string" ? condition : "",
+      });
       return res.status(200).json({
         message: "items fetched successfully",
-        result,
+        ...result,
       });
     } catch (error) {
       next(error);

@@ -61,7 +61,7 @@ class UserSevice {
       filter.push({
         OR: [
           { title: { contains: q, mode: "insensitive" } },
-          { description: { contains: q, mode: "insenitive" } },
+          { description: { contains: q, mode: "insensitive" } },
         ],
       });
     }
@@ -73,7 +73,7 @@ class UserSevice {
       filter.push({ category });
     }
 
-    const limitNum = Math.min(50, Math.max(Number(limit) || 10));
+    const limitNum = Math.min(50, Math.max(1, Number(limit) || 10));
 
     const rows = await userRepository.findApprovedItems({
       limit: limitNum,
