@@ -1,5 +1,8 @@
+"use client";
 import { userService } from "@/services/user.service";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useDebounce } from "./useDebounceApi";
 
 export const useFeedInfiniteScroll = (filters = {}) => {
   const normalized = {
@@ -11,14 +14,17 @@ export const useFeedInfiniteScroll = (filters = {}) => {
       filters.condition && filters.condition !== "all" ? filters.condition : "",
   };
 
+  const debouncedSearch = useDebounce(normalized.search, 500);
+
   return useInfiniteQuery({
-    queryKey: ["feedItems", normalized],
+    queryKey: ["feedItems", { ...normalized, search: debouncedSearch }],
     initialPageParam: null,
     queryFn: async ({ pageParam, queryKey }) => {
       const [, current] = queryKey;
       return userService.getItems({
         cursor: pageParam,
         limit: current.limit,
+        search: debouncedSearch,
         category: current.category,
         condition: current.condition,
       });
