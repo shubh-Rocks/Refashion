@@ -94,6 +94,23 @@ class UserSevice {
 
     return { items, nextCursor, hasMore };
   }
+
+  async getItemsOfId(itemId) {
+    if (!itemId || typeof itemId !== "string") {
+      const err = new Error("Invalid item ID");
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const data = await userRepository.findUniqueApprovedItem(itemId);
+    
+    if (!data || data.status !== "APPROVED") {
+      const err = new Error("Data not found");
+      err.statusCode = 404;
+      throw err;
+    }
+    return data;
+  }
 }
 
 export const userService = new UserSevice();

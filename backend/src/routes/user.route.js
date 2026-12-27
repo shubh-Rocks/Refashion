@@ -32,4 +32,6 @@ router.patch(
 
 router.get("/items/feed", userController.getFeedItems);
 
+router.get("/items/feed/:id", userController.getItemsById);
+
 export default router;

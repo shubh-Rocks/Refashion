@@ -198,6 +198,32 @@ class UserRepository {
       },
     });
   }
+
+  findUniqueApprovedItem(itemId) {
+    if (!itemId) return null;
+
+    return prisma.item.findUnique({
+      where: { id: itemId },
+      select: {
+        title: true,
+        description: true,
+        status: true,
+        images: true,
+        tags: true,
+        pointsValue: true,
+        condition: true,
+        size: true,
+        type: true,
+        category: true,
+        user: {
+          select: {
+            fullname: true,
+            avatar: true,
+          },
+        },
+      },
+    });
+  }
 }
 
 export const userRepository = new UserRepository();

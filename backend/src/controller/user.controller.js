@@ -77,6 +77,25 @@ class UserController {
       next(error);
     }
   }
+
+  async getItemsById(req, res, next) {
+    try {
+      const { id: itemId } = req.params;
+      if (!itemId) {
+        const err = new Error("items id not found");
+        err.statusCode = 400;
+        return next(err);
+      }
+      const result = await userService.getItemsOfId(itemId);
+      return res.status(200).json({
+        message: "item fetched sucessfully",
+        result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+  
 }
 
 export const userController = new UserController();
