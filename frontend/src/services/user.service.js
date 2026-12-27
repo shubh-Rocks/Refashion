@@ -33,4 +33,12 @@ export const userService = {
     const response = await apiClient.get(url);
     return response.data;
   },
+
+  getItemsById: async (itemId) => {
+    if (!itemId) {
+      throw new Error("itemId is required");
+    }
+    const response = await apiClient.get(`/user/items/feed?${itemId}`);
+    return response.data;
+  },
 };

@@ -14,7 +14,7 @@ const CONDITION = [
 
 export default function HomeFeedFilter({
   activeCategory = "all",
-  activeCondition = "",
+  activeCondition = "all",
   onCategoryChange,
   onConditionChange,
   searchQuery = "",
