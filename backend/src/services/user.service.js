@@ -66,11 +66,18 @@ class UserSevice {
       });
     }
 
-    if (condition && condition !== "all") {
-      filter.push({ condition });
+    if (condition && condition.trim().toLowerCase() !== "all") {
+      filter.push({
+        condition: {
+          equals: condition.trim(),
+          mode: "insensitive",
+        },
+      });
     }
-    if (category && category !== "all") {
-      filter.push({ category });
+    if (category && category.trim().toLowerCase() !== "all") {
+      filter.push({
+        category: { equals: category.trim(), mode: "insensitive" },
+      });
     }
 
     const limitNum = Math.min(50, Math.max(1, Number(limit) || 10));
