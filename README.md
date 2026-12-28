@@ -2,96 +2,312 @@
 
 > Swap your style. Save the circle.
 
-Refashion is a clothing reuse marketplace in which people can list pre-loved clothing, discover items, arrange swaps, and use points for item exchanges. The project combines a Next.js web app with an Express API, PostgreSQL data storage, Redis-backed sessions and OTPs, ImageKit uploads, and Socket.IO chat.
-
-This repository is an active build. The README distinguishes working foundations from planned product scope: several screens and data models are present, while some marketplace flows and wallet operations are not yet wired end to end.
+Refashion is a clothing reuse marketplace. Members can submit pre-loved clothing, browse approved items, report listings, and use account features such as chat and points. Administrators moderate listings, users, and reports.
 
 ## Contents
 
-- [What is in the project](#what-is-in-the-project)
-- [Feature status](#feature-status)
+- [Project status](#project-status)
 - [Technology](#technology)
 - [Architecture](#architecture)
-- [Run locally](#run-locally)
-- [Environment variables](#environment-variables)
-- [Database and seed data](#database-and-seed-data)
+- [Feature flows](#feature-flows)
+- [Repository map](#repository-map)
+- [Database model](#database-model)
 - [Routes and pages](#routes-and-pages)
-- [Planned product flow](#planned-product-flow)
-- [Development commands](#development-commands)
-- [Current limitations](#current-limitations)
+- [Local setup](#local-setup)
+- [Environment variables](#environment-variables)
+- [Database commands and seed data](#database-commands-and-seed-data)
+- [How to contribute](#how-to-contribute)
+- [Known limitations](#known-limitations)
 
-## What is in the project
+## Project status
 
-Refashion is designed as a peer-to-peer (C2C) clothing exchange platform. Members can create listings with photos, browse approved items, contact listing owners, and ultimately trade directly or redeem items with points. Administrators review listings, manage accounts, and process reports.
-
-The current repository includes authentication and session infrastructure, listing submission and image upload flows, administrative moderation pages and API routes, and one-to-one conversations backed by REST and Socket.IO. The browse, item details, wallet, swap, and checkout experience is still being developed.
-
-## Feature status
-
-| Area | Present in this repository | Product scope / remaining work |
-| --- | --- | --- |
-| Authentication | Email and password registration/login, email OTP verification and resend, Google OAuth, role-aware sessions, login history, and rate limits on sensitive credential/OTP routes | Review production cookie, proxy, and OAuth settings before deployment; GitHub identity fields exist in the schema but a GitHub sign-in flow is not configured |
-| Sessions and access | Express sessions stored in Redis; `USER` / `ADMIN` guards on API routes; frontend route proxy checks session and role | Session security and deployment topology need production review |
-| Clothing listings | Validated listing form, ImageKit upload authorization and client upload flow, server-side listing creation, default `PENDING` status, admin approve/reject endpoints | Public approved-item catalog, item detail data, and listing management are not yet complete |
-| Administration | Pending items, users, and reports screens; protected list and moderation APIs; block/unblock and resolve/dismiss operations | Dashboard metrics/audit trail are presentation components and are not backed by dedicated stats/audit APIs; some admin client routes need integration fixes |
-| Chat | Conversation REST endpoints, membership checks, message history/read state, Socket.IO conversation rooms and message events | Connect seller messaging from item pages and verify/fix the live client/server event path before relying on real-time delivery |
-| Points and payments | Wallet, top-up, transaction, webhook, and Razorpay schema/service/controller foundations; points UI components | Wallet and webhook routes are not mounted in `server.js`; top-up, ledger, redeem, and purchase flows are not available end to end |
-| Swaps | Swap request/status and offered-item fields in the Prisma schema | Request, accept/reject, completion, and item reservation APIs/UI are not implemented |
-| Reports | Admin report review APIs and screens; report schema | Member-facing report submission is not implemented |
-| Notifications | Notification model and user relation | Notification API and delivery/read UI are not implemented |
+- This repository is an active build. UI pages, API foundations, and complete user flows coexist.
+- Working flows include email/password registration, OTP verification, Google OAuth, profile updates, listing submission, listing moderation, user administration, report submission and review, and REST chat foundations.
+- Some member pages and product flows are placeholders or incomplete. See [Known limitations](#known-limitations).
 
 ## Technology
 
-| Layer | Technologies |
-| --- | --- |
-| Web | Next.js 16, React 19, Tailwind CSS 4 |
-| Client state and data | Zustand, TanStack Query, Axios |
-| Forms and validation | React Hook Form, Zod |
-| API | Node.js, Express 5, Prisma 7 |
-| Database | PostgreSQL (configured for Neon-compatible connection strings) |
-| Session, OTP, rate limits | Redis, `express-session`, `connect-redis`, `ioredis` |
-| Realtime | Socket.IO |
-| Listing images | ImageKit; browser-side compression dependency is available |
-| Email | Nodemailer with Gmail OAuth2 configuration |
-| Payments foundation | Razorpay integration code and webhook helpers (not currently mounted as API routes) |
+| Area | Technology | Role in this project |
+| --- | --- | --- |
+| Web app | Next.js 16, React 19 | App Router pages, layouts, and UI |
+| Styling | Tailwind CSS 4 | Utility based component styling |
+| Client requests | Axios | Calls the Express API and sends session credentials |
+| Server state | TanStack Query | Fetching, caching, mutations, and invalidation |
+| Client state | Zustand | Auth state and admin filters/pagination |
+| Forms | React Hook Form, Zod | Form state and input validation |
+| API | Node.js, Express 5 | REST endpoints and HTTP middleware |
+| Data access | Prisma 7, PostgreSQL | Schema, migrations, and database queries |
+| Sessions and OTP | Redis, express-session, connect-redis, ioredis | Server sessions, OTP storage, and rate limit support |
+| Authentication | Passport, passport-google-oauth20, bcryptjs | Google OAuth and password hashing |
+| Realtime | Socket.IO | Conversation room and message event foundations |
+| Images | ImageKit | Listing and profile photo uploads |
+| Email | Nodemailer | Email OTP delivery using Gmail OAuth2 settings |
+| Payments | Razorpay | Wallet top-up and webhook foundations |
 
 ## Architecture
 
-```text
-frontend/                       Next.js application
-  src/app/                      Landing, authentication, user and admin routes
-  src/components/               User, admin, chat and landing components
-  src/hooks/                    TanStack Query hooks
-  src/services/                 API client wrappers
-  src/store/                    Zustand client state
-
-backend/                        Express API and Socket.IO server
-  server.js                     Middleware, route mounting and HTTP server
-  src/routes/                   HTTP route definitions
-  src/controller/               Request/response handling
-  src/services/                 Business logic
-  src/repository/               Prisma data access
-  src/configs/                  Database, Redis, sessions, OAuth, Socket.IO
-  prisma/                       Schema, migrations and seed script
+```mermaid
+flowchart LR
+  Browser[Next.js / React browser] -->|Axios + session cookie| API[Express API]
+  Browser -->|Image upload with signed auth| ImageKit[ImageKit]
+  Browser <-->|Socket.IO| API
+  API --> Controller[Controllers]
+  Controller --> Service[Services]
+  Service --> Repository[Repositories]
+  Repository --> Prisma[Prisma]
+  Prisma --> Postgres[(PostgreSQL)]
+  API --> Redis[(Redis sessions / OTP / limits)]
+  API --> Email[Nodemailer / Gmail OAuth2]
+  API --> Razorpay[Razorpay]
 ```
 
-The intended backend organization is routes → controllers → services → repositories. Prisma models include users, listings, swaps, wallets and transactions, reports, notifications, conversations/messages, and login history.
+### Request handling
 
-## Run locally
+- Frontend pages and components call service modules under `frontend/src/services`.
+- Hooks under `frontend/src/hooks` use TanStack Query for API reads and mutations.
+- Express routes validate input and apply authentication/role middleware.
+- Controllers translate HTTP requests into service calls and responses.
+- Services implement application rules.
+- Repositories use Prisma to read and write PostgreSQL data.
+
+## Feature flows
+
+### Registration and login
+
+```mermaid
+sequenceDiagram
+  actor Member
+  participant Web as Next.js
+  participant API as Express
+  participant Redis
+  participant Mail as Nodemailer
+  participant DB as PostgreSQL
+  Member->>Web: Register with email and password
+  Web->>API: POST /api/auth/register
+  API->>DB: Create user with hashed password
+  API->>Redis: Store OTP
+  API->>Mail: Send verification email
+  Member->>Web: Submit OTP
+  Web->>API: POST /api/auth/verify-otp
+  API->>Redis: Verify and consume OTP
+  API->>DB: Mark user verified
+  API-->>Web: User and session cookie
+```
+
+- Login checks password and account state, then stores user session data in Redis-backed Express session.
+- Google OAuth starts at `/api/auth/google` and returns through `/api/auth/google/callback`.
+- Frontend `AuthProvider` loads session state; `proxy.js` and protected layouts handle route access.
+
+### Listing submission and moderation
+
+```mermaid
+flowchart TD
+  Member[Member fills listing form] --> Validate[Frontend Zod validation]
+  Validate --> Auth[Request upload authorization]
+  Auth --> Upload[Upload photos to ImageKit]
+  Upload --> Create[POST /api/user/list-item]
+  Create --> Pending[(Item status: PENDING)]
+  Pending --> Review[Admin reviews pending items]
+  Review -->|Approve| Approved[(APPROVED)]
+  Review -->|Reject| Rejected[(REJECTED + reason)]
+  Approved --> Feed[Approved items feed and item detail]
+```
+
+- Listing photo processing uses browser image compression and ImageKit upload authorization.
+- Admin listing operations are under `/api/admin/items`.
+- Approved item browse/detail endpoints are under `/api/user/items/feed` and `/api/user/items/feed/:id`.
+
+### Report a listing and admin review
+
+```mermaid
+sequenceDiagram
+  actor Member
+  participant Web as Item detail page
+  participant API as Express
+  participant DB as PostgreSQL
+  actor Admin
+  Member->>Web: Open Report and enter reason/details
+  Web->>API: POST /api/user/reports { itemId, reason, description }
+  API->>DB: Create Report linked to member and item
+  Admin->>API: GET /api/admin/reports with filters
+  API->>DB: Return report, reporter, and item details
+  Admin->>API: PATCH /api/admin/reports/:id/resolve or /dismiss
+  API->>DB: Update report status
+```
+
+### Profile photo
+
+- Settings page asks the API for ImageKit upload authorization.
+- Browser uploads the selected photo directly to ImageKit.
+- Frontend sends ImageKit's returned URL to `PATCH /api/user/change/user-details` as `avatar`.
+- Backend stores the URL in `User.avatar` and returns the updated profile.
+
+### Chat
+
+- REST routes list conversations, retrieve messages, send messages, and mark messages read.
+- Conversation membership is checked before message access.
+- Socket.IO server attaches the same session middleware and exposes conversation room events.
+- Client socket setup is in `frontend/src/lib/socket.js`.
+
+### Points and payments
+
+- Prisma includes wallet, top-up, transaction, and webhook event models.
+- Backend wallet routes expose points, top-up order creation, and top-up verification.
+- Razorpay webhook route is mounted at `/api/webhooks/razorpay`.
+- Frontend includes wallet service/hook and payment UI foundations.
+- Marketplace redemption and purchase flows are not complete end to end.
+
+## Repository map
+
+```text
+.
+├── README.md
+├── frontend/
+│   ├── src/app/                 App Router pages and layouts
+│   ├── src/components/          Landing, member, chat, and admin UI
+│   ├── src/hooks/               TanStack Query hooks
+│   ├── src/lib/                 Axios, Socket.IO, and Razorpay helpers
+│   ├── src/provider/            Query and auth providers
+│   ├── src/services/            Frontend API wrappers
+│   ├── src/store/               Zustand state stores
+│   └── src/validations/         Frontend Zod schemas
+└── backend/
+    ├── server.js                Express and Socket.IO entry point
+    ├── src/routes/              HTTP route declarations
+    ├── src/controller/          HTTP request handlers
+    ├── src/services/            Business rules and integrations
+    ├── src/repository/          Prisma data access
+    ├── src/middlewares/         Auth, validation, rate limits, errors
+    ├── src/configs/             Prisma, Redis, sessions, OAuth, sockets
+    ├── src/validations/         Backend Zod schemas
+    └── prisma/                  Schema, migrations, and seed script
+```
+
+### Frontend page groups
+
+- Public: landing page, login, register, OTP verification, OAuth callback.
+- Member: dashboard, home/feed, item detail, list item, messages, settings, points, cart, wishlist, notifications, profile.
+- Admin: dashboard, pending items, users, reports, settings.
+- Several member destinations currently display placeholder content.
+
+## Database model
+
+Schema source: [`backend/prisma/schema.prisma`](backend/prisma/schema.prisma). PostgreSQL is the source of truth for persistent application records.
+
+```mermaid
+erDiagram
+  User ||--o{ Item : lists
+  User ||--o{ Report : submits
+  Item ||--o{ Report : receives
+  User ||--o{ SwapRequest : requests
+  User ||--o{ SwapRequest : owns
+  Item ||--o{ SwapRequest : concerns
+  User ||--o| Wallet : owns
+  Wallet ||--o{ WalletTopup : receives
+  User ||--o{ WalletTopup : creates
+  Wallet ||--o{ WalletTransaction : records
+  User ||--o{ WalletTransaction : owns
+  User ||--o{ Notification : receives
+  User ||--o{ ConversationParticipant : joins
+  Conversation ||--|{ ConversationParticipant : includes
+  Conversation ||--o{ Message : contains
+  User ||--o{ Message : sends
+  User ||--o{ LoginHistory : records
+  Conversation }o--o| Item : optionally_about
+```
+
+### Main models
+
+| Model | Purpose | Important fields/links |
+| --- | --- | --- |
+| `User` | Member/admin account and profile | `role`, `email`, `password`, `avatar`, `points`, verification/block flags |
+| `Item` | Clothing listing | Owner `userId`, images, category, condition, points value, `ItemStatus` |
+| `Report` | Member complaint about an item | `reporterId`, `itemId`, reason, description, `ReportStatus` |
+| `SwapRequest` | Proposed item exchange | Requester, owner, item, optional offered item, `SwapStatus` |
+| `Wallet` | Account points balance | Unique user relation and balance |
+| `WalletTopup` | Razorpay top-up attempt | Amount, points, order/payment IDs, status, expiry |
+| `WalletTransaction` | Wallet ledger entry | Credit/debit, source, amount, resulting balance, reference |
+| `webhookEvent` | Payment webhook idempotency and status | Unique event ID, payload, event type/status |
+| `Notification` | Stored user notification | User, title, message, read flag, type |
+| `Conversation` | Chat thread, optionally linked to an item | Participants and messages |
+| `ConversationParticipant` | User membership and read position | Unique `(conversationId, userId)`, `lastReadAt` |
+| `Message` | Conversation message | Sender, content, read flag, timestamp |
+| `LoginHistory` | Login audit record | User, IP, user agent, status, timestamp |
+
+### Enumerations
+
+- `Role`: `USER`, `ADMIN`.
+- `ItemStatus`: `PENDING`, `APPROVED`, `REJECTED`, `RESERVED`, `SWAPPED`, `REDEEMED`, `REMOVED`.
+- `SwapStatus`: `PENDING`, `ACCEPTED`, `REJECTED`, `CANCELLED`, `COMPLETED`.
+- `ReportStatus`: `PENDING`, `RESOLVED`, `DISMISSED`.
+- `TopupStatus`: `CREATED`, `PAID`, `FAILED`, `EXPIRED`.
+- `PointsType`: `CREDIT`, `DEBIT`.
+- `PointsSource`: `TOPUP`, `PURCHASE`, `REFUND`.
+- `WebhookStatus`: `RECEIVED`, `PROCESSED`, `FAILED`.
+
+## Routes and pages
+
+### API routes
+
+| Method | Path | Access | Purpose |
+| --- | --- | --- | --- |
+| GET | `/health` | Public | Process health response |
+| POST | `/api/auth/register` | Public, rate limited | Register and send OTP |
+| POST | `/api/auth/verify-otp` | Public, rate limited | Verify email and start session |
+| POST | `/api/auth/resend-otp` | Public, rate limited | Resend verification OTP |
+| POST | `/api/auth/login` | Public, rate limited | Log in |
+| POST | `/api/auth/logout` | Authenticated | End session |
+| GET | `/api/auth/get` | Authenticated | Get session user |
+| GET | `/api/auth/google` | Public | Start Google OAuth |
+| GET | `/api/auth/google/callback` | OAuth callback | Complete Google OAuth |
+| POST | `/api/user/list-item` | User | Submit listing |
+| GET | `/api/user/items/feed` | User | Search/filter approved feed |
+| GET | `/api/user/items/feed/:id` | User | Get approved item details |
+| PATCH | `/api/user/change/user-details` | User | Update profile including avatar URL |
+| PATCH | `/api/user/change/password` | User | Change password |
+| POST | `/api/user/reports` | User | Submit complaint for an item |
+| GET | `/api/imageKitUpload/auth` | User, rate limited | Get signed ImageKit upload fields |
+| GET | `/api/admin/items/pending` | Admin | List pending listings |
+| PATCH | `/api/admin/items/:id/approve` | Admin | Approve listing |
+| PATCH | `/api/admin/items/:id/reject` | Admin | Reject listing |
+| GET | `/api/admin/users` | Admin | Search and page users |
+| PATCH | `/api/admin/users/:id/block` | Admin | Block user |
+| PATCH | `/api/admin/users/:id/unblock` | Admin | Unblock user |
+| GET | `/api/admin/reports` | Admin | Search/filter/page reports |
+| PATCH | `/api/admin/reports/:id/resolve` | Admin | Resolve report |
+| PATCH | `/api/admin/reports/:id/dismiss` | Admin | Dismiss report |
+| POST | `/api/chat/converstaions` | User | Start conversation (current route spelling) |
+| GET | `/api/chat/conversations` | User | List conversations |
+| GET/POST | `/api/chat/conversations/:id/messages` | User | Read/send messages |
+| PATCH | `/api/chat/conversations/:id/read` | User | Mark conversation read |
+| GET | `/api/wallet/points` | User | Read points balance |
+| POST | `/api/wallet/topup/order` | User | Create top-up order |
+| POST | `/api/wallet/topup/verify` | User | Verify top-up payment |
+| POST | `/api/webhooks/razorpay` | Razorpay | Process payment webhook |
+
+### Route files
+
+- Public/auth routes: `backend/src/routes/auth.route.js`.
+- Member routes: `user.route.js`, `imageKit.route.js`, `chat.route.js`, `wallet.route.js`.
+- Admin routes: `admin.route.js`.
+- Payment webhook: `webhook.route.js`.
+- Route mounting and middleware order: `backend/server.js`.
+
+## Local setup
 
 ### Requirements
 
-- Node.js 20 or newer
-- npm
-- PostgreSQL database
-- Redis server
-- ImageKit account for listing image uploads
-- Gmail OAuth2 credentials for email OTP delivery
-- Google OAuth credentials if Google sign-in is needed
+- Node.js 20 or newer and npm.
+- PostgreSQL database.
+- Redis server.
+- ImageKit account for image upload features.
+- Gmail OAuth2 credentials for OTP email.
+- Google OAuth credentials for Google login.
+- Razorpay credentials for payment features.
 
-### 1. Configure the backend
+### 1. Configure backend
 
-Create `backend/.env` (do not commit it) with the variables listed in [Environment variables](#environment-variables). The backend initializes Prisma and Redis from these settings.
+Create `backend/.env` using the variables below, then run:
 
 ```powershell
 cd backend
@@ -101,11 +317,10 @@ npx prisma migrate deploy
 npm run dev
 ```
 
-The API listens on port `5000` by default. Check `http://localhost:5000/health` for the health response.
+- API default: `http://localhost:5000`.
+- Health check: `http://localhost:5000/health`.
 
-For local schema development, use `npx prisma migrate dev --name <migration-name>` instead of `migrate deploy` when creating a new migration.
-
-### 2. Configure and run the frontend
+### 2. Configure frontend
 
 Create `frontend/.env.local`:
 
@@ -114,7 +329,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000/api
 NEXT_PUBLIC_URL=http://localhost:5000
 ```
 
-Then run:
+Run:
 
 ```powershell
 cd frontend
@@ -122,116 +337,80 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`. The frontend API client sends credentials so the browser can use the backend session cookie. Set `FRONTEND_URL=http://localhost:3000` in the backend environment for CORS and OAuth redirects.
+- Web app default: `http://localhost:3000`.
+- Set backend `FRONTEND_URL=http://localhost:3000` for CORS and OAuth redirects.
 
 ## Environment variables
 
-Set secrets only in local environment files or your deployment secret manager. Never commit credentials. Variable names reflect the current code; some integrations are optional unless their feature is being used.
+### Backend `backend/.env`
 
-### Backend (`backend/.env`)
-
-| Variable | Required for | Example / notes |
+| Variable | Used for | Notes |
 | --- | --- | --- |
-| `DATABASE_URL` | PostgreSQL / Prisma | `postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require` |
-| `REDIS_URL` | Sessions, OTP, and rate limiting | `redis://localhost:6379` |
-| `SESSION_SECRET` | Session signing | Use a long, random secret |
-| `PORT` | API server | Optional; defaults to `5000` |
-| `NODE_ENV` | Cookie security behavior | Set to `production` in production |
-| `FRONTEND_URL` | CORS and OAuth redirect | Local: `http://localhost:3000` |
-| `GOOGLE_USER` | OTP email sender | Gmail account address |
-| `GOOGLE_CLIENT_ID` | Gmail OAuth2 mail and Google sign-in | Google OAuth client ID |
-| `GOOGLE_CLIENT_SECRET` | Gmail OAuth2 mail and Google sign-in | Google OAuth client secret |
-| `GOOGLE_REFRESH_TOKEN` | Gmail OAuth2 mail | OAuth refresh token for the sender account |
-| `GOOGLE_CALLBACK_URL` | Google sign-in | Defaults to `http://localhost:5000/api/auth/google/callback` |
-| `IMAGEKIT_PUBLIC_KEY` | ImageKit upload authorization | ImageKit public key |
-| `IMAGEKIT_PRIVATE_KEY` | ImageKit upload authorization | Keep private; server only |
-| `IMAGEKIT_URL_ENDPOINT` | ImageKit upload and URL validation | ImageKit URL endpoint |
-| `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT` | Listing URL validation | Must match the ImageKit endpoint used by the frontend |
-| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Payment integration foundation | Needed only when payment routes are completed and enabled |
+| `DATABASE_URL` | PostgreSQL / Prisma | PostgreSQL connection string |
+| `REDIS_URL` | Session, OTP, rate limits | Defaults to local Redis |
+| `SESSION_SECRET` | Session signing | Required; use a long random value |
+| `PORT` | API port | Defaults to `5000` |
+| `NODE_ENV` | Cookie security | Use `production` in production |
+| `FRONTEND_URL` | CORS and OAuth redirect | Local frontend URL |
+| `GOOGLE_USER` | OTP sender | Gmail account address |
+| `GOOGLE_CLIENT_ID` | Google OAuth and Gmail OAuth2 | Provider client ID |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth and Gmail OAuth2 | Secret; keep private |
+| `GOOGLE_REFRESH_TOKEN` | OTP email delivery | Gmail OAuth2 refresh token |
+| `GOOGLE_CALLBACK_URL` | Google OAuth callback | Defaults to API callback URL |
+| `IMAGEKIT_PUBLIC_KEY` | Browser upload auth | Sent to browser as public key |
+| `IMAGEKIT_PRIVATE_KEY` | ImageKit signature | Server only; never expose |
+| `IMAGEKIT_URL_ENDPOINT` | ImageKit config | Must match the ImageKit account |
+| `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT` | Frontend listing validation | Frontend-visible endpoint |
+| `RAZORPAY_KEY_ID` | Razorpay orders | Payment integration |
+| `RAZORPAY_KEY_SECRET` | Payment verification | Server only |
 
-### Frontend (`frontend/.env.local`)
+### Frontend `frontend/.env.local`
 
-| Variable | Purpose | Default |
-| --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | HTTP API base URL | `http://localhost:5000/api` |
-| `NEXT_PUBLIC_URL` | Socket.IO server URL | `http://localhost:5000` |
+- `NEXT_PUBLIC_API_URL`: API base URL, normally `http://localhost:5000/api`.
+- `NEXT_PUBLIC_URL`: Socket.IO server URL, normally `http://localhost:5000`.
 
-## Database and seed data
+## Database commands and seed data
 
-The Prisma schema is in `backend/prisma/schema.prisma`; migration history is under `backend/prisma/migrations`. The seed script creates sample members, listings, and reports. It includes test credentials, so use it only in a disposable development database:
-
-```powershell
-cd backend
-npx prisma db seed
-```
-
-Seeded test account: `maya@test.com` / `password123`. The script also creates a blocked test account (`ryan@test.com` / `password123`). It deletes and recreates its sample records, including listings and reports, and should not be run against a database containing data you want to keep.
-
-## Routes and pages
-
-### Backend HTTP API
-
-| Prefix | Current routes / purpose |
-| --- | --- |
-| `/health` | Basic process health response |
-| `/api/auth` | Register, verify/resend OTP, login/logout, current session, Google OAuth start/callback |
-| `/api/user` | Create a clothing listing |
-| `/api/admin` | Admin-only pending listings, users, and reports; moderation actions |
-| `/api/chat` | Authenticated conversation creation/listing, message history/send, and read state |
-| `/api/imageKitUpload` | Authenticated ImageKit upload authorization |
-
-Wallet and payment route modules exist in the backend source but are not currently mounted by `server.js`. The chat router currently exposes conversation creation at the misspelled path `/api/chat/converstaions`; the frontend service calls `/api/chat/conversations`, so conversation creation needs that route corrected to work through the current client.
-
-### Frontend route groups
-
-| Route group | Pages currently present |
-| --- | --- |
-| Public | `/`, `/login`, `/register`, `/verify-otp`, `/callback` |
-| Member | `/user/dashboard`, `/user/home`, `/user/browse`, `/user/list-items`, `/user/item-details`, `/user/messages`, `/user/points`, `/user/cart`, `/user/wishlist`, `/user/notifications`, `/user/settings` |
-| Admin | `/admin/dashboard`, `/admin/pendingItems`, `/admin/users`, `/admin/reports`, `/admin/settings` |
-
-The browse, home, and item detail pages currently render placeholders. Several other routes have UI scaffolding without complete supporting APIs.
-
-## Planned product flow
-
-The intended member journey is:
-
-```text
-Register → verify email with OTP → sign in
-  → create a listing and upload photos → wait for admin approval
-  → browse approved clothing → view an item
-  → message the owner or request a direct swap
-  → complete a points redemption or swap
-```
-
-The intended platform capabilities include a searchable approved-item catalog, item detail pages, direct swap request lifecycle, a points wallet and transaction ledger, payment-backed point top-ups, product-related one-to-one chats, notifications, member-submitted reports, and an admin moderation workspace with operational metrics and an audit trail.
+- Schema: `backend/prisma/schema.prisma`.
+- Migrations: `backend/prisma/migrations/`.
+- Prisma config: `backend/prisma7.config.mjs`.
+- Generate client: `npx prisma generate` from `backend/`.
+- Apply deployed migrations: `npx prisma migrate deploy` from `backend/`.
+- Create a development migration: `npx prisma migrate dev --name describe_change`.
+- Seed: `npx prisma db seed`.
+- Seed data is destructive to its sample records. Use only a disposable development database.
+- Sample member credentials from the seed: `maya@test.com` / `password123`.
 
 ## Development commands
 
-Run commands from the relevant package directory.
-
-| Package | Command | Purpose |
+| Directory | Command | Purpose |
 | --- | --- | --- |
-| `frontend` | `npm run dev` | Start Next.js development server |
-| `frontend` | `npm run build` | Build the frontend for production |
-| `frontend` | `npm run start` | Serve a production build |
-| `frontend` | `npm run lint` | Run ESLint |
-| `backend` | `npm run dev` | Start API with `tsx`/nodemon via `npx` |
-| `backend` | `npm start` | Start API with Node |
-| `backend` | `npx prisma generate` | Generate Prisma client |
-| `backend` | `npx prisma migrate deploy` | Apply committed migrations |
-| `backend` | `npx prisma db seed` | Insert development seed data |
+| `frontend/` | `npm run dev` | Start Next.js development server |
+| `frontend/` | `npm run build` | Create production build |
+| `frontend/` | `npm run start` | Serve production build |
+| `frontend/` | `npm run lint` | Run ESLint |
+| `backend/` | `npm run dev` | Start API with nodemon |
+| `backend/` | `npm start` | Start API with Node |
+| `backend/` | `npx prisma generate` | Generate Prisma client |
+| `backend/` | `npx prisma migrate deploy` | Apply migrations |
 
-There is no configured backend test suite yet; the current `npm test` script is a placeholder that exits with an error.
+## How to contribute
 
-## Current limitations
+1. Pick one feature or bug and identify its frontend page, service, API route, and database model.
+2. Follow the layer path: route → controller → service → repository → Prisma.
+3. Validate incoming data with the backend Zod schema. Add matching frontend validation when the UI needs it.
+4. Keep API response shapes consistent with the frontend service and hook that consume them.
+5. For schema changes, update `schema.prisma` and add a migration. Do not edit only the generated Prisma client.
+6. Keep secrets in local environment files; never commit credentials.
+7. Preserve existing UI styles and keep changes focused on the requested feature.
+8. Run the relevant frontend lint/build or backend command when appropriate, and describe what you verified in the change summary.
 
-- The main catalog, item details, swaps, redemption, cart, and checkout are not complete end-to-end flows.
-- Wallet/payment implementations are not reachable through the running API until their routes are mounted and the client flow is connected.
-- Admin dashboard summary and audit components do not currently have dedicated backend data sources.
-- The listing creation controller calls the service but does not await its result before returning success; verify persisted listing behavior while completing the flow.
-- The Socket.IO server/client path needs integration fixes before real-time chat can be considered complete. REST chat paths also need the conversation creation route spelling aligned.
-- A few client service URLs and response expectations may need alignment with backend endpoints as features are integrated.
-- The Dockerfile is a backend-only starting point and currently exposes/runs a port and entry point that do not match `server.js`; it should be corrected before using it as a deployment recipe.
+## Known limitations
 
-These notes describe the source in this repository and should be updated as incomplete areas become functional.
+- Cart, wishlist, notifications, and points pages include placeholder UI.
+- Swap request lifecycle and member-facing swap actions are not implemented end to end.
+- Wallet and payment code exists, but point purchase/redemption is not fully connected to the member product flow.
+- Admin dashboard metric and audit components are not backed by complete dedicated APIs.
+- Chat has REST and Socket.IO foundations; verify the current event path before relying on realtime delivery. Conversation creation route currently uses the misspelled `converstaions` path.
+- The backend package `test` script is a placeholder; no backend test suite is configured.
+- Backend Dockerfile currently points to a different entry path/port than `server.js`; review it before using it as a deployment recipe.
