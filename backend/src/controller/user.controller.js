@@ -1,6 +1,19 @@
 import { userService } from "../services/user.service.js";
+import { reportRepository } from "../repository/report.repository.js";
 
 class UserController {
+  async createReport(req, res, next) {
+    try {
+      const report = await reportRepository.create({
+        ...req.body,
+        reporterId: req.session.user.id,
+      });
+      return res.status(201).json({ message: "Report submitted", report });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async userDetails(req, res, next) {
     const ALLOWED_DETAIL_FIELDS = ["fullname", "bio", "phone", "avatar"];
     try {

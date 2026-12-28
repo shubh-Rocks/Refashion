@@ -1,8 +1,12 @@
 import prisma from "../configs/prisma.js";
 
 class ReportRepository {
-  async findAllForAdmin({ filters } = {}) {
-    const safeFilters = filters ?? {};
+  create(data) {
+    return prisma.report.create({ data });
+  }
+
+  async findAllForAdmin(filters = {}) {
+    const safeFilters = filters.filters ?? filters;
     const {
       sort,
       sortOrder,
@@ -17,7 +21,10 @@ class ReportRepository {
     const finalSearch = (searchQuery || search || "").trim();
     const finalSort = sortOrder || sort;
 
-    const where = { status: "PENDING" };
+    const where = {};
+    if (safeFilters.status && safeFilters.status !== "all") {
+      where.status = safeFilters.status.toUpperCase();
+    }
 
     if (finalSearch) {
       where.OR = [
@@ -69,6 +76,7 @@ class ReportRepository {
         skip,
         take,
         include: {
+          item: { select: { id: true, title: true, images: true, user: { select: { fullname: true } } } },
           reporter: {
             select: {
               id: true,

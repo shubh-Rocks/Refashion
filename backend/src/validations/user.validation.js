@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+export const createReportSchema = z.object({
+  itemId: z.string().min(1),
+  reason: z.string().trim().min(3).max(100),
+  description: z.string().trim().min(10).max(2000),
+});
+
 export const updateUserDetailsSchema = z
   .object({
     fullname: z

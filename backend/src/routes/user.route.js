@@ -6,6 +6,7 @@ import validate from "../middlewares/validate.middleware.js";
 import {
   updatePasswordSchema,
   updateUserDetailsSchema,
+  createReportSchema,
 } from "../validations/user.validation.js";
 
 const router = Router();
@@ -23,6 +24,8 @@ router.patch(
   validate(updateUserDetailsSchema),
   userController.userDetails,
 );
+
+router.post("/reports", validate(createReportSchema), userController.createReport);
 
 router.patch(
   "/change/password",
