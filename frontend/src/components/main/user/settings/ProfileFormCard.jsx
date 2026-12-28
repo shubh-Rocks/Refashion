@@ -4,6 +4,7 @@ import { useSettings } from "@/hooks/useSettingsData";
 import { useAuthStore } from "@/store/authStore";
 import { profileUpdateSchema } from "@/validations/settings.validation";
 import { useState, useRef, useEffect } from "react";
+import { uploadToImageKit } from "@/services/imageKit.service";
 
 export default function ProfileFormCard() {
   const { user } = useAuthStore();
@@ -16,6 +17,7 @@ export default function ProfileFormCard() {
     phone: "",
   });
   const [errors, setErrors] = useState({});
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -42,6 +44,38 @@ export default function ProfileFormCard() {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: undefined, form: undefined }));
+  };
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setErrors((prev) => ({ ...prev, avatar: "Choose an image file" }));
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, avatar: "Image must be 5MB or smaller" }));
+      return;
+    }
+    setIsUploadingAvatar(true);
+    setErrors((prev) => ({ ...prev, avatar: undefined }));
+    try {
+      const uploaded = await uploadToImageKit(file, "/avatars");
+      if (!uploaded?.url) throw new Error("ImageKit did not return an image URL");
+      await updateUserDetails({ avatar: uploaded.url });
+    } catch (error) {
+      setErrors((prev) => ({
+        ...prev,
+        avatar:
+          error?.response?.data?.message ||
+          error?.response?.data?.errors?.[0]?.message ||
+          error.message ||
+          "Avatar upload failed",
+      }));
+    } finally {
+      setIsUploadingAvatar(false);
+    }
   };
 
   const handleSubmit = (e) => {
@@ -90,7 +124,9 @@ export default function ProfileFormCard() {
         {/* Avatar Row */}
         <div className="flex items-center gap-4 mb-6">
           <div className="w-16 h-16 rounded-full bg-[#115035] text-white flex items-center justify-center text-xl font-bold shrink-0 overflow-hidden">
-            {getInitials(user?.fullname) || "U"}
+            {user?.avatar ? (
+              <img src={user.avatar} alt="Profile avatar" className="w-full h-full object-cover" />
+            ) : getInitials(user?.fullname) || "U"}
           </div>
 
           <input
@@ -98,12 +134,7 @@ export default function ProfileFormCard() {
             type="file"
             accept="image/*"
             className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) {
-                // Avatar upload logic yahan add karein
-              }
-            }}
+            onChange={handleAvatarChange}
           />
 
           <button
@@ -111,9 +142,10 @@ export default function ProfileFormCard() {
             onClick={() => fileInputRef.current?.click()}
             className="px-4 py-2 text-sm font-medium text-[#1f2922] bg-white border border-[#dcdad2] rounded-lg hover:bg-[#faf9f5] transition-colors shadow-xs"
           >
-            Change avatar
+            {isUploadingAvatar ? "Uploading..." : "Change avatar"}
           </button>
         </div>
+        {errors.avatar && <p className="-mt-4 text-xs text-red-600">{errors.avatar}</p>}
 
         {/* Name */}
         <div>

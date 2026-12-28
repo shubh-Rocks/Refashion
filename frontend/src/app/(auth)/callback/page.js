@@ -34,7 +34,7 @@ export default function AuthCallbackPage() {
         if (user.role?.toUpperCase() === "ADMIN") {
           router.replace("/admin/dashboard");
         } else {
-          router.replace("/user/dashboard");
+          router.replace("/user/home");
         }
       } catch (err) {
         if (!active) return;

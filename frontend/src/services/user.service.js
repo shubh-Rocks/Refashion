@@ -1,11 +1,12 @@
 import apiClient from "@/lib/apiClient";
 
 export const userService = {
-  changeUserDetail: async ({ fullname, bio, phone }) => {
+  changeUserDetail: async (payload) => {
     const response = await apiClient.patch("/user/change/user-details", {
-      fullname,
-      bio,
-      phone,
+      fullname: payload.fullname,
+      bio: payload.bio,
+      phone: payload.phone,
+      avatar: payload.avatar,
     });
     return response;
   },

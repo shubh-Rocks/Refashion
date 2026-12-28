@@ -12,7 +12,6 @@ export const uploadToImageKit = async (file, folder = "/listings") => {
   const token = authData?.token;
   const expire = authData?.expire;
   const signature = authData?.signature;
-
   if (!publicKey || !token || !expire || !signature) {
     throw new Error("Missing ImageKit auth fields from backend response");
   }
@@ -32,6 +31,9 @@ export const uploadToImageKit = async (file, folder = "/listings") => {
       formData,
       { withCredentials: false },
     );
+    if (!response.data?.url) {
+      throw new Error("ImageKit did not return an image URL");
+    }
     return response.data;
   } catch (err) {
     console.error("ImageKit 400 detail:", err?.response?.data);

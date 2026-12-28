@@ -33,7 +33,7 @@ export function useSettings() {
 
   return {
     userDetailsMutation,
-    updateUserDetails: userDetailsMutation.mutate,
+    updateUserDetails: userDetailsMutation.mutateAsync,
     updateUserDetailsAsync: userDetailsMutation.mutateAsync,
     isUpdatingDetails: userDetailsMutation.isPending,
     passwordMutation,

@@ -28,12 +28,14 @@ export const profileUpdateSchema = z
         .regex(/^[0-9+\-\s()]{7,20}$/, "Enter a valid phone number")
         .optional(),
     ),
+    avatar: z.string().url().max(2048).optional(),
   })
   .refine(
     (data) =>
       data.fullname !== undefined ||
       data.bio !== undefined ||
-      data.phone !== undefined,
+      data.phone !== undefined ||
+      data.avatar !== undefined,
     { message: "Update at least one field" },
   );
 

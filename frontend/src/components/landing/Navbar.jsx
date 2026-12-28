@@ -118,15 +118,31 @@ export default function Navbar() {
                 List item
               </a>
               <div className="relative" ref={dropDownRef}>
-                <button
-                  onClick={() => setDropDownOpen((prev) => !prev)}
-                  type="button"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-forest text-sm font-semibold text-white transition hover:bg-forest/90"
-                  aria-expanded={dropDownOpen}
-                  aria-label="User menu"
-                >
-                  {getInitials(user.fullname)}
-                </button>
+                {user?.avatar ? (
+                  <button
+                    onClick={() => setDropDownOpen((prev) => !prev)}
+                    type="button"
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-forest text-sm font-semibold text-white transition hover:bg-forest/90"
+                    aria-expanded={dropDownOpen}
+                    aria-label="User menu"
+                  >
+                    <img
+                      src={user.avatar}
+                      alt={user.fullName}
+                      className="h-11 w-11 rounded-full object-cover"
+                    />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setDropDownOpen((prev) => !prev)}
+                    type="button"
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-forest text-sm font-semibold text-white transition hover:bg-forest/90"
+                    aria-expanded={dropDownOpen}
+                    aria-label="User menu"
+                  >
+                    {getInitials(user.fullname)}
+                  </button>
+                )}
 
                 {dropDownOpen && (
                   <div className="absolute right-0 mt-3 w-56 rounded-xl border border-moss/40 bg-cream p-2 shadow-lg">
