@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Heart } from "lucide-react";
+import Link from "next/link";
 
 export default function FeedItemCard({ item, currentUserId }) {
   const [liked, setLiked] = useState(Boolean(item.isWishlisted));
@@ -16,9 +17,13 @@ export default function FeedItemCard({ item, currentUserId }) {
     (typeof firstImage === "string" ? firstImage : firstImage?.url) ||
     item.imageUrl ||
     "/placeholder-item.png";
+  const detailHrf = `/user/items/${item.id}`;
   return (
     <article className="flex flex-col min-w-0 p-3">
-      <div className="relative aspect-[4/4.6] w-full rounded-xl overflow-hidden bg-[#eae5dc] mb-3 group cursor-pointer">
+      <Link
+        href={detailHrf}
+        className="relative aspect-[4/4.6] w-full rounded-xl overflow-hidden bg-[#eae5dc] mb-3 group block"
+      >
         <img
           src={imageSrc}
           alt={item.title}
@@ -42,7 +47,7 @@ export default function FeedItemCard({ item, currentUserId }) {
             {item.points} pts
           </span>
         )}
-      </div>
+      </Link>
 
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

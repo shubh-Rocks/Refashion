@@ -38,7 +38,7 @@ export const userService = {
     if (!itemId) {
       throw new Error("itemId is required");
     }
-    const response = await apiClient.get(`/user/items/feed?${itemId}`);
+    const response = await apiClient.get(`/user/items/feed/${itemId}`);
     return response.data;
   },
 };

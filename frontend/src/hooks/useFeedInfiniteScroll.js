@@ -1,7 +1,6 @@
 "use client";
 import { userService } from "@/services/user.service";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useState } from "react";
 import { useDebounce } from "./useDebounceApi";
 
 export const useFeedInfiniteScroll = (filters = {}) => {

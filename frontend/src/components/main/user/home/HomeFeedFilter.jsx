@@ -69,27 +69,27 @@ export default function HomeFeedFilter({
               </button>
             );
           })}
-        </div>
 
-        {/* Condition Pills */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {CONDITION.map((condition) => {
-            const isActive = activeCondition === condition.id;
-            return (
-              <button
-                key={condition.id}
-                type="button"
-                onClick={() => onConditionChange?.(condition.id)}
-                className={`px-4 py-2 rounded-full text-sm font-medium cursor-pointer transition-colors ${
-                  isActive
-                    ? "bg-[#115035] text-white"
-                    : "bg-[#f6f4ec] text-[#115035] border border-[#e2dfd5] hover:bg-[#ece9de]"
-                }`}
-              >
-                {condition.label}
-              </button>
-            );
-          })}
+          {/* Condition Pills */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {CONDITION.map((condition) => {
+              const isActive = activeCondition === condition.id;
+              return (
+                <button
+                  key={condition.id}
+                  type="button"
+                  onClick={() => onConditionChange?.(condition.id)}
+                  className={`px-4 py-2 rounded-full text-sm font-medium cursor-pointer transition-colors ${
+                    isActive
+                      ? "bg-[#115035] text-white"
+                      : "bg-[#f6f4ec] text-[#115035] border border-[#e2dfd5] hover:bg-[#ece9de]"
+                  }`}
+                >
+                  {condition.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
