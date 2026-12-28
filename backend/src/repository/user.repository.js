@@ -159,12 +159,16 @@ class UserRepository {
     });
   }
 
-  updateUserDetails(userId, { fullname, phone, bio }) {
+  updateUserDetails(userId, { fullname, phone, bio, avatar }) {
     return prisma.user.update({
       where: { id: userId },
-      data: { fullname, phone, bio },
+      data: { fullname, phone, bio, avatar },
       select: {
         id: true,
+        fullname: true,
+        bio: true,
+        phone: true,
+        avatar: true,
       },
     });
   }

@@ -7,7 +7,7 @@ export default function createImagekitUploadAuth({
   expireInSeconds = 600,
 } = {}) {
   if (!privateKey || !publicKey || !urlEndpoint) {
-    throw new ERROR("Missing imagekit environment variable");
+    throw new Error("Missing ImageKit environment variables");
   }
 
   const token = crypto.randomUUID();

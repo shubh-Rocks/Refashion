@@ -20,14 +20,16 @@ export const updateUserDetailsSchema = z
       .regex(/^[0-9+\-\s()]{7,20}$/, "Invalid phone number")
       .nullable()
       .optional(),
+    avatar: z.string().url("Invalid avatar URL").max(2048).optional(),
   })
   .refine(
     (data) =>
       data.fullname !== undefined ||
       data.bio !== undefined ||
-      data.phone !== undefined,
+      data.phone !== undefined ||
+      data.avatar !== undefined,
     {
-      message: "At least one field (fullname, bio, phone) must be provided",
+      message: "At least one profile field must be provided",
     },
   );
 

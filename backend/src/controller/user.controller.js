@@ -2,7 +2,7 @@ import { userService } from "../services/user.service.js";
 
 class UserController {
   async userDetails(req, res, next) {
-    const ALLOWED_DETAIL_FIELDS = ["fullname", "bio", "phone"];
+    const ALLOWED_DETAIL_FIELDS = ["fullname", "bio", "phone", "avatar"];
     try {
       const userId = req.session?.user?.id;
       if (!userId) {
@@ -19,14 +19,21 @@ class UserController {
 
       if (Object.keys(updates).length === 0) {
         return res.status(400).json({
-          message: "At least one field (fullname, bio, phone) must be provided",
+          message: "At least one profile field must be provided",
         });
       }
-      await userService.userDetails(userId, updates);
 
-      return res.status(200).json({
+      const user = await userService.userDetails(userId, updates);
+      req.session.user = { ...req.session.user, ...user };
+
+      return req.session.save((sessionError) => {
+        if (sessionError) return next(sessionError);
+        res.status(200).json({
         message: "user detail updated successfully",
+        user,
+        });
       });
+      
     } catch (error) {
       next(error);
     }

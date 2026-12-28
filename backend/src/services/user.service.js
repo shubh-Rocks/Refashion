@@ -2,11 +2,12 @@ import prisma from "../configs/prisma.js";
 import { userRepository } from "../repository/user.repository.js";
 import bcrypt from "bcryptjs";
 class UserSevice {
-  async userDetails(userId, { fullname, bio, phone }) {
+  async userDetails(userId, { fullname, bio, phone, avatar }) {
     return await userRepository.updateUserDetails(userId, {
       fullname,
       bio,
       phone,
+      avatar,
     });
   }
 
