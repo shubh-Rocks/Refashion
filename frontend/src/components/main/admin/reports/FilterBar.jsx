@@ -38,7 +38,7 @@ export default function FilterBar() {
         <div className="relative w-full sm:w-80">
           <select
             value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
+          onChange={(e) => setSelectedStatus(e.target.value)}
             className="w-full appearance-none rounded-lg border border-gray-200 bg-white py-2.5 px-4 text-sm text-gray-700 outline-none focus:border-emerald-700"
           >
             <option value="all">All status</option>
