@@ -9,13 +9,14 @@ export const useReportsData = (filters) => {
     queryFn: () =>
       adminService.getReports({
         page: filters.currentPage,
-        limit: 10,
+        limit: filters.limit || 10,
         search: filters.searchQuery,
         sort: filters.sortOrder,
+        status: filters.selectedStatus,
         startDate: filters.startDate,
         endDate: filters.endDate,
       }),
-    staleTime: 1000 * 60 * 2,
+    staleTime: 0,
     gcTime: 1000 * 60 * 5,
   });
 

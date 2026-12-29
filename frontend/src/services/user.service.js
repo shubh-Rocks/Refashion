@@ -1,6 +1,10 @@
 import apiClient from "@/lib/apiClient";
 
 export const userService = {
+  createReport: async (data) => {
+    const response = await apiClient.post("/user/reports", data);
+    return response.data;
+  },
   changeUserDetail: async (payload) => {
     const response = await apiClient.patch("/user/change/user-details", {
       fullname: payload.fullname,
