@@ -4,6 +4,14 @@ import { chatService } from "../services/chat.service.js";
 
 let io = null;
 
+export const emitToConversationParticipants = async (conversationId, message) => {
+  if (!io) return;
+  const participantIds = await chatService.getConversationParticipantIds(conversationId);
+  for (const participantId of participantIds) {
+    io.to(`user:${participantId}`).emit("new_message", { conversationId, message });
+  }
+};
+
 export const initSocket = (httpServer) => {
   io = new Server(httpServer, {
     cors: {
@@ -69,10 +77,7 @@ export const initSocket = (httpServer) => {
           content.trim(),
         );
 
-        io.to(`conversation:${conversationId}`).emit("new_message", {
-          conversationId,
-          message,
-        });
+        await emitToConversationParticipants(conversationId, message);
         if (typeof ack === "function") {
           ack({ ok: true, message });
         }
@@ -85,8 +90,8 @@ export const initSocket = (httpServer) => {
       }
     });
 
-    socket.on("disconnect", () => {
-      console.log("Socket disconnected", userId);
+    socket.on("disconnect", (reason) => {
+      console.log("Socket disconnected", userId, reason);
     });
   });
 

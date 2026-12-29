@@ -221,6 +221,7 @@ class UserRepository {
         category: true,
         user: {
           select: {
+            id: true,
             fullname: true,
             avatar: true,
           },

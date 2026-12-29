@@ -82,6 +82,11 @@ class ChatService {
   async assertParticipant(conversationId, userId) {
     return chatRepository.isParticipants(conversationId, userId);
   }
+
+  async getConversationParticipantIds(conversationId) {
+    const participants = await chatRepository.findParticipantUserIds(conversationId);
+    return participants.map((participant) => participant.userId);
+  }
 }
 
 export const chatService = new ChatService();

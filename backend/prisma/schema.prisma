@@ -123,8 +123,7 @@ model Item {
   // Relations
   swapRequests   SwapRequest[]
   reports        Report[]
-  conversation   Conversation? @relation(fields: [conversationId], references: [id])
-  conversationId String?
+  conversations  Conversation[]
 
   @@index([status])
   @@index([userId])
@@ -278,7 +277,7 @@ model Conversation {
   itemId       String?
   participants ConversationParticipant[]
   messages     Message[]
-  item         Item[]
+  item         Item?                     @relation(fields: [itemId], references: [id])
 
   @@index([itemId])
   @@index([updatedAt])

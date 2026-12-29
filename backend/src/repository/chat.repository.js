@@ -90,6 +90,13 @@ class ChatRepository {
     });
   }
 
+  findParticipantUserIds(conversationId) {
+    return prisma.conversationParticipant.findMany({
+      where: { conversationId },
+      select: { userId: true },
+    });
+  }
+
   findConversationById(id) {
     return prisma.conversation.findUnique({
       where: {

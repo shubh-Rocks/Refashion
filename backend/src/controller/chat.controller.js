@@ -1,4 +1,5 @@
 import { chatService } from "../services/chat.service.js";
+import { emitToConversationParticipants } from "../configs/socket.js";
 
 class ChatController {
   async startConversation(req, res, next) {
@@ -57,6 +58,9 @@ class ChatController {
       const { content } = req.body;
 
       const message = await chatService.sendMessage(id, userId, content);
+      emitToConversationParticipants(id, message).catch((error) => {
+        console.error("Failed to broadcast chat message", error);
+      });
 
       res.status(201).json({
         messages: "message sent",
