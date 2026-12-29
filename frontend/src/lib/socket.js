@@ -18,7 +18,7 @@ export const getSocket = () => {
 
 export const connectSocket = () => {
   const s = getSocket();
-  if (!s && !s.connected) s.connect();
+  if (s && !s.connected) s.connect();
   return s;
 };
 
