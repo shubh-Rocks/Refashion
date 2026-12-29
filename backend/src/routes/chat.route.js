@@ -12,7 +12,7 @@ const router = Router();
 router.use(isAuthenticated, authorize("USER"));
 
 router.post(
-  "/converstaions",
+  "/conversations",
   validate(startConversationSchema),
   (req, res, next) => chatController.startConversation(req, res, next),
 );

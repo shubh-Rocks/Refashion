@@ -6,7 +6,7 @@ export const startConversationSchema = z.object({
 });
 
 export const sendMessageSchema = z.object({
-  constent: z
+  content: z
     .string()
     .min(1, "Message cannot be empty")
     .max(2000, "Message too long"),

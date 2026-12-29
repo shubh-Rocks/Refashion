@@ -2,7 +2,7 @@ import prisma from "../configs/prisma.js";
 
 class ChatRepository {
   findConversationBetweenUsers(userId1, userId2, itemId) {
-    prisma.conversation.findFirst({
+    return prisma.conversation.findFirst({
       where: {
         itemId: itemId || undefined,
         AND: [
