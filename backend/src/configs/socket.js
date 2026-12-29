@@ -7,8 +7,8 @@ let io = null;
 export const initSocket = (httpServer) => {
   io = new Server(httpServer, {
     cors: {
-      origin: process.env.FRONTEND_URL || "http://localHost:3000",
-      Credential: true,
+      origin: process.env.FRONTEND_URL || "http://localhost:3000",
+      credentials: true,
     },
   });
 
@@ -18,14 +18,13 @@ export const initSocket = (httpServer) => {
     const user = socket.request.session?.user;
 
     if (!user?.id) {
-      return next(new Error(unauthorized));
+      return next(new Error("unauthorized"));
     }
     socket.user = user;
     next();
   });
 
   io.on("connection", (socket) => {
-
     const userId = socket.user.id;
 
     socket.join(`user:${userId}`);
@@ -41,7 +40,6 @@ export const initSocket = (httpServer) => {
 
         socket.join(`conversation:${conversationId}`);
         if (typeof ack === "function") ack({ ok: true });
-        
       } catch (err) {
         if (typeof ack === "function") {
           ack({ ok: false, message: err.message });
@@ -75,11 +73,9 @@ export const initSocket = (httpServer) => {
           conversationId,
           message,
         });
-
         if (typeof ack === "function") {
-          ack({ ok: false, message: err.message });
-        }        
-
+          ack({ ok: true, message });
+        }
       } catch (err) {
         if (typeof ack === "function") {
           ack({ ok: false, message: err.message });
@@ -87,12 +83,11 @@ export const initSocket = (httpServer) => {
           socket.emit("error_message", { message: err.message });
         }
       }
-      socket.on("disconnect", () => {
-        console.log("Socket disconnected", userId);
-      });
     });
 
-
+    socket.on("disconnect", () => {
+      console.log("Socket disconnected", userId);
+    });
   });
 
   return io;

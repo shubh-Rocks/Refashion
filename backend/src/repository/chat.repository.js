@@ -6,8 +6,8 @@ class ChatRepository {
       where: {
         itemId: itemId || undefined,
         AND: [
-          { participants: { some: { userId1 } } },
-          { participants: { some: { userId2 } } },
+          { participants: { some: { userId: userId1 } } },
+          { participants: { some: { userId: userId2 } } },
         ],
       },
       include: {

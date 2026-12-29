@@ -1,4 +1,3 @@
-import { chatRepository } from "../repository/chat.repository.js";
 import { chatService } from "../services/chat.service.js";
 
 class ChatController {
@@ -37,7 +36,7 @@ class ChatController {
       const { id } = req.params;
       const { limit, cursor } = req.query;
 
-      const result = await chatRepository.getMessages(id, userId, {
+      const result = await chatService.getMessages(id, userId, {
         limit,
         cursor,
       });
@@ -57,7 +56,7 @@ class ChatController {
       const { id } = req.params;
       const { content } = req.body;
 
-      const message = await chatService.sendMessage(userId, id, content);
+      const message = await chatService.sendMessage(id, userId, content);
 
       res.status(201).json({
         messages: "message sent",

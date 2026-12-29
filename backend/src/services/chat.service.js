@@ -1,27 +1,31 @@
 import { chatRepository } from "../repository/chat.repository.js";
+import { userRepository } from "../repository/user.repository.js";
 
 class ChatService {
-  async startConversation(currentUserId, { recieverId, itemId }) {
-    if (currentUserId === recieverId) {
+  async startConversation(currentUserId, { receiverId, itemId }) {
+    if (currentUserId === receiverId) {
       throw new Error("Cannot start the conversation with yourself");
     }
 
-    const existing = chatRepository.findConversationBetweenUsers(
+    const idCheck = await userRepository.findById(receiverId);
+    if (!idCheck) throw new Error("Receiver user not found");
+
+    const existing = await chatRepository.findConversationBetweenUsers(
       currentUserId,
-      recieverId,
+      receiverId,
       itemId || null,
     );
 
     if (existing) return existing;
 
     return chatRepository.createConversation({
-      participantIds: [currentUserId, recieverId],
+      participantIds: [currentUserId, receiverId],
       itemId,
     });
   }
 
   async getMyConversation(userId) {
-    return chatRepository.findConversationById(userId);
+    return chatRepository.findUserConversation(userId);
   }
 
   async getMessages(conversationId, userId, { limit = 30, cursor } = {}) {
@@ -78,7 +82,6 @@ class ChatService {
   async assertParticipant(conversationId, userId) {
     return chatRepository.isParticipants(conversationId, userId);
   }
-  
 }
 
 export const chatService = new ChatService();
