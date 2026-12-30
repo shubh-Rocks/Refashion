@@ -96,6 +96,7 @@ model User {
   loginHistories       LoginHistory[]
   wallets              Wallet[]
   walletTopups         WalletTopup[]
+  carts                Cart[]
 
   @@map("users")
 }
@@ -121,14 +122,42 @@ model Item {
   updatedAt DateTime @updatedAt
 
   // Relations
-  swapRequests   SwapRequest[]
-  reports        Report[]
-  conversations  Conversation[]
+  swapRequests  SwapRequest[]
+  reports       Report[]
+  conversations Conversation[]
+  cartItems     CartItem[]
 
   @@index([status])
   @@index([userId])
   @@index([category])
   @@map("items")
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cartItems CartItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("carts")
+}
+
+model CartItem {
+  id String @id @default(cuid())
+
+  cartId String
+  cart   Cart   @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+  itemId String
+  item   Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  addedAt DateTime @default(now())
+
+  @@unique([cartId, itemId])
+  @@map("cart_items")
 }
 
 model SwapRequest {
