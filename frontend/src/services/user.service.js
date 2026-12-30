@@ -46,4 +46,17 @@ export const userService = {
     const response = await apiClient.get(`/user/items/feed/${itemId}`);
     return response.data;
   },
+
+  getCartItems: async () => {
+    const response = await apiClient.get("/user/cart/items");
+    response.data;
+  },
+
+  addItemToCart: async (itemId) => {
+    if (!itemId) {
+      throw new Error("ItemId is required");
+    }
+    const response = await apiClient.post("/user/cart/items", { itemId });
+    response.data;
+  },
 };
