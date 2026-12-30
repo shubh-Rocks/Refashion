@@ -1,4 +1,5 @@
 import prisma from "../configs/prisma.js";
+import { itemRepository } from "../repository/items.repository.js";
 import { userRepository } from "../repository/user.repository.js";
 import bcrypt from "bcryptjs";
 class UserSevice {
@@ -104,13 +105,35 @@ class UserSevice {
     }
 
     const data = await userRepository.findUniqueApprovedItem(itemId);
-    
+
     if (!data || data.status !== "APPROVED") {
       const err = new Error("Data not found");
       err.statusCode = 404;
       throw err;
     }
     return data;
+  }
+
+  async getCartItems(userId) {
+    return await userRepository.getCartItems(userId);
+  }
+
+  async addToCartItem(userId, itemId) {
+    const item = await itemRepository.findById(itemId);
+
+    if (!item) {
+      const err = new Error("Item not found");
+      err.statusCode(404);
+      throw err;
+    }
+
+    if (item.userId === userId) {
+      const err = new Error("You cannot add your own item");
+      err.statusCode(400);
+      throw err;
+    }
+
+    return await userRepository.addToCart(userId, itemId);
   }
 }
 

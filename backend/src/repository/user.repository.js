@@ -229,6 +229,67 @@ class UserRepository {
       },
     });
   }
+
+  getCartItems(userId) {
+    return prisma.cart.findUnique({
+      where: { userId },
+      select: {
+        id: true,
+        cartItems: {
+          include: {
+            item: {
+              select: {
+                id: true,
+                status: true,
+                title: true,
+                images: true,
+                description: true,
+                pointsValue: true,
+              },
+            },
+          },
+          orderBy: { addedAt: "desc" },
+        },
+      },
+    });
+  }
+
+  addToCart(userId, addItemId) {
+    return prisma.$transaction(async (tx) => {
+      const cart = await tx.cart.upsert({
+        where: { userId },
+        create: { userId },
+        update: {},
+        select: { id: true },
+      });
+
+      return tx.cartItem.upsert({
+        where: {
+          cartId_itemId: {
+            cartId: cart.id,
+            itemId: addItemId,
+          },
+        },
+
+        create: {
+          cartId: cart.id,
+          itemId: addItemId,
+        },
+
+        update: {},
+        include: {
+          item: {
+            select: {
+              id: true,
+              title: true,
+              images: true,
+              pointsValue: true,
+            },
+          },
+        },
+      });
+    });
+  }
 }
 
 export const userRepository = new UserRepository();

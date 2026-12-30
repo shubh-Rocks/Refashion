@@ -25,7 +25,13 @@ router.patch(
   userController.userDetails,
 );
 
-router.post("/reports", validate(createReportSchema), userController.createReport);
+router.post(
+  "/reports",
+  validate(createReportSchema),
+  userController.createReport,
+);
+
+router.post("/cart/items", userController.addToCart);
 
 router.patch(
   "/change/password",
@@ -36,5 +42,7 @@ router.patch(
 router.get("/items/feed", userController.getFeedItems);
 
 router.get("/items/feed/:id", userController.getItemsById);
+
+router.get("/cart/items", userController.getCartItems);
 
 export default router;

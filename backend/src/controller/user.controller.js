@@ -42,11 +42,10 @@ class UserController {
       return req.session.save((sessionError) => {
         if (sessionError) return next(sessionError);
         res.status(200).json({
-        message: "user detail updated successfully",
-        user,
+          message: "user detail updated successfully",
+          user,
         });
       });
-      
     } catch (error) {
       next(error);
     }
@@ -115,7 +114,52 @@ class UserController {
       next(error);
     }
   }
-  
+
+  async getCartItems(req, res, next) {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({
+          message: "Unauthorized",
+        });
+      }
+
+      const response = await userService.getCartItems(userId);
+
+      return res.status(200).json({
+        message: "Items fetched successfully",
+        response,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async addToCart(req, res, next) {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        res.status(401).json({
+          message: "Unauthorized",
+        });
+      }
+
+      const itemId = req.body.itemId;
+
+      if (!itemId || typeof itemId !== "string") {
+        res.status(404).json({
+          message: "Valid itemId is required",
+        });
+      }
+      const response = await userService.addToCartItem(userId, itemId);
+      return res.status(201).json({
+        message: "Item added to your cart",
+        response,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 export const userController = new UserController();
