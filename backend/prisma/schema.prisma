@@ -97,6 +97,7 @@ model User {
   wallets              Wallet[]
   walletTopups         WalletTopup[]
   carts                Cart[]
+  activities           Activity[]
 
   @@map("users")
 }
@@ -364,4 +365,16 @@ model LoginHistory {
   @@index([userId])
   @@index([createdAt])
   @@map("login_history")
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("user_activities")
 }

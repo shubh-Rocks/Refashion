@@ -1,5 +1,6 @@
 import { chatRepository } from "../repository/chat.repository.js";
 import { userRepository } from "../repository/user.repository.js";
+import { activityService } from "./activity.service.js";
 
 class ChatService {
   async startConversation(currentUserId, { receiverId, itemId }) {
@@ -68,6 +69,7 @@ class ChatService {
     });
 
     await chatRepository.touchConversation(conversationId);
+    await activityService.record(senderId, "MESSAGE_SENT", { conversationId });
 
     return message;
   }

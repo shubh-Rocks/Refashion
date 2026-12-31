@@ -123,13 +123,13 @@ class UserSevice {
 
     if (!item) {
       const err = new Error("Item not found");
-      err.statusCode(404);
+      err.statusCode = 404;
       throw err;
     }
 
     if (item.userId === userId) {
       const err = new Error("You cannot add your own item");
-      err.statusCode(400);
+      err.statusCode = 400;
       throw err;
     }
 

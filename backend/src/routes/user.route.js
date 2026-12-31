@@ -45,4 +45,6 @@ router.get("/items/feed/:id", userController.getItemsById);
 
 router.get("/cart/items", userController.getCartItems);
 
+router.get("/activity", userController.getRecentActivity);
+
 export default router;

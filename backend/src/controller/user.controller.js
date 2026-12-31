@@ -1,5 +1,6 @@
 import { userService } from "../services/user.service.js";
 import { reportRepository } from "../repository/report.repository.js";
+import { activityService } from "../services/activity.service.js";
 
 class UserController {
   async createReport(req, res, next) {
@@ -7,6 +8,10 @@ class UserController {
       const report = await reportRepository.create({
         ...req.body,
         reporterId: req.session.user.id,
+      });
+      await activityService.record(req.session.user.id, "REPORT_SUBMITTED", {
+        reportId: report.id,
+        itemId: report.itemId,
       });
       return res.status(201).json({ message: "Report submitted", report });
     } catch (error) {
@@ -37,6 +42,7 @@ class UserController {
       }
 
       const user = await userService.userDetails(userId, updates);
+      await activityService.record(userId, "PROFILE_UPDATED");
       req.session.user = { ...req.session.user, ...user };
 
       return req.session.save((sessionError) => {
@@ -67,7 +73,12 @@ class UserController {
 
   async listItems(req, res, next) {
     try {
-      const result = await userService.listItem(req.body);
+      const userId = req.session?.user?.id;
+      const result = await userService.listItem({ ...req.body, userId });
+      await activityService.record(userId, "ITEM_LISTED", {
+        itemId: result.id,
+        title: result.title,
+      });
 
       return res.status(201).json({
         message: "items listed waiting for approval",
@@ -135,6 +146,23 @@ class UserController {
     }
   }
 
+  async getRecentActivity(req, res, next) {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const result = await activityService.getRecent(userId, req.query);
+      return res.status(200).json({
+        message: "Recent activity fetched successfully",
+        ...result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async addToCart(req, res, next) {
     try {
       const userId = req.session?.user?.id;
@@ -152,6 +180,10 @@ class UserController {
         });
       }
       const response = await userService.addToCartItem(userId, itemId);
+      await activityService.record(userId, "CART_ITEM_ADDED", {
+        itemId,
+        title: response?.item?.title,
+      });
       return res.status(201).json({
         message: "Item added to your cart",
         response,
