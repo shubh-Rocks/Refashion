@@ -9,12 +9,15 @@ export function useGetCartItem() {
   });
 }
 
-export function usAddToCart() {
+export function useAddToCart() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (itemId) => {
+      if (!itemId) throw new Error("itemId is required");
       return await userService.addItemToCart(itemId);
     },
-    onSuccess: queryClient.invalidateQueries({ queryKey: ["cart_item"] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["cart_item"] });
+    },
   });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { userService } from "@/services/user.service";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -17,6 +17,7 @@ import { useStartConversation } from "@/hooks/useChatQueries";
 import { useAuthStore } from "@/store/authStore";
 import { useChatStore } from "@/store/useChatStore";
 import ItemGallery from "@/components/main/user/home/ItemGallary";
+import { useAddToCart } from "@/hooks/useCartData";
 export default function ItemDetailPage() {
   const { id } = useParams();
   const router = useRouter();
@@ -27,27 +28,61 @@ export default function ItemDetailPage() {
   const [reportStatus, setReportStatus] = useState("");
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
   const currentUser = useAuthStore((state) => state.user);
-  const setActiveConversationId = useChatStore((state) => state.setActiveConversationId);
+  const setActiveConversationId = useChatStore(
+    (state) => state.setActiveConversationId,
+  );
   const startConversation = useStartConversation();
   const [chatError, setChatError] = useState("");
 
   const { data, isPending, isError, error } = useItemsById(id);
-  
+
   const raw = data?.result ?? data?.data ?? data;
   const item = raw?.item ?? raw;
+
+  const addToCart = useAddToCart();
+  const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  function handleAddToCart() {
+    if (!id) return;
+
+    addToCart.mutate(id, {
+      onSuccess: () => {
+        setToast({ type: "success", message: "Added to cart" });
+      },
+      onError: (err) => {
+        setToast({
+          type: "error",
+          message:
+            err?.response?.data?.message || err.message || "Failed to add",
+        });
+      },
+    });
+  }
 
   const submitReport = async (event) => {
     event.preventDefault();
     setIsSubmittingReport(true);
     setReportStatus("");
     try {
-      await userService.createReport({ itemId: item.id ?? id, reason, description });
+      await userService.createReport({
+        itemId: item.id ?? id,
+        reason,
+        description,
+      });
       setReportStatus("Report submitted successfully.");
       setReason("");
       setDescription("");
       setReportOpen(false);
     } catch (err) {
-      setReportStatus(err?.response?.data?.message || "Could not submit report.");
+      setReportStatus(
+        err?.response?.data?.message || "Could not submit report.",
+      );
     } finally {
       setIsSubmittingReport(false);
     }
@@ -56,7 +91,9 @@ export default function ItemDetailPage() {
   const messageOwner = async () => {
     setChatError("");
     if (!item?.user?.id) {
-      setChatError("Could not find this item's owner. Reload the page and try again.");
+      setChatError(
+        "Could not find this item's owner. Reload the page and try again.",
+      );
       return;
     }
     if (item.user.id === currentUser?.id) {
@@ -64,11 +101,16 @@ export default function ItemDetailPage() {
       return;
     }
     try {
-      const response = await startConversation.mutateAsync({ receiverId: item.user.id, itemId: item.id ?? id });
+      const response = await startConversation.mutateAsync({
+        receiverId: item.user.id,
+        itemId: item.id ?? id,
+      });
       setActiveConversationId(response.conversation.id);
       router.push("/user/messages");
     } catch (err) {
-      setChatError(err?.response?.data?.message || "Could not open this conversation.");
+      setChatError(
+        err?.response?.data?.message || "Could not open this conversation.",
+      );
     }
   };
 
@@ -246,12 +288,32 @@ export default function ItemDetailPage() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <button
+              onClick={handleAddToCart}
               type="button"
               className="inline-flex items-center gap-2 rounded-xl border border-[#dfe3dc] bg-white px-4 py-2.5 text-sm font-medium text-[#1f2924] hover:bg-[#f7f7f4]"
             >
               <ShoppingBag className="h-4 w-4" />
-              Add to cart
+              {addToCart.isPending ? "Adding..." : "Add to cart"}
             </button>
+            {toast && (
+              <div
+                role="status"
+                className={`fixed right-5 bottom-5 z-50 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm shadow-md ${
+                  toast.type === "success"
+                    ? "border-[#c7dbc9] bg-[#e3ecdc] text-[#17422d]"
+                    : "border-[#e8c5be] bg-[#f3e4df] text-[#7a2e22]"
+                }`}
+              >
+                <span>{toast.message}</span>
+                <button
+                  type="button"
+                  onClick={() => setToast(null)}
+                  className="text-xs opacity-70 hover:opacity-100"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
             <button
               type="button"
               onClick={messageOwner}
@@ -275,7 +337,10 @@ export default function ItemDetailPage() {
             </button>
             <button
               type="button"
-              onClick={() => { setReportOpen((open) => !open); setReportStatus(""); }}
+              onClick={() => {
+                setReportOpen((open) => !open);
+                setReportStatus("");
+              }}
               className="inline-flex items-center gap-1.5 px-2 py-2 text-sm text-[#5c6560] hover:text-[#1f2924]"
             >
               <Flag className="h-4 w-4" />
@@ -284,14 +349,43 @@ export default function ItemDetailPage() {
           </div>
           {chatError && <p className="text-sm text-red-600">{chatError}</p>}
           {reportOpen && (
-            <form onSubmit={submitReport} className="space-y-3 rounded-xl border border-[#dfe3dc] bg-white p-4">
-              <h2 className="font-semibold text-[#14532d]">Report {item.title}</h2>
-              <input required minLength={3} maxLength={100} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Complaint reason" className="w-full rounded-lg border border-[#dfe3dc] px-3 py-2 text-sm" />
-              <textarea required minLength={10} maxLength={2000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe your complaint" rows={4} className="w-full rounded-lg border border-[#dfe3dc] px-3 py-2 text-sm" />
-              <button disabled={isSubmittingReport} className="rounded-lg bg-[#14532d] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{isSubmittingReport ? "Sending..." : "Send report"}</button>
+            <form
+              onSubmit={submitReport}
+              className="space-y-3 rounded-xl border border-[#dfe3dc] bg-white p-4"
+            >
+              <h2 className="font-semibold text-[#14532d]">
+                Report {item.title}
+              </h2>
+              <input
+                required
+                minLength={3}
+                maxLength={100}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                placeholder="Complaint reason"
+                className="w-full rounded-lg border border-[#dfe3dc] px-3 py-2 text-sm"
+              />
+              <textarea
+                required
+                minLength={10}
+                maxLength={2000}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                placeholder="Describe your complaint"
+                rows={4}
+                className="w-full rounded-lg border border-[#dfe3dc] px-3 py-2 text-sm"
+              />
+              <button
+                disabled={isSubmittingReport}
+                className="rounded-lg bg-[#14532d] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+              >
+                {isSubmittingReport ? "Sending..." : "Send report"}
+              </button>
             </form>
           )}
-          {reportStatus && <p className="text-sm text-[#14532d]">{reportStatus}</p>}
+          {reportStatus && (
+            <p className="text-sm text-[#14532d]">{reportStatus}</p>
+          )}
         </div>
       </div>
     </main>
