@@ -72,6 +72,16 @@ router.post(
 );
 router.post("/logout", isAuthenticated, authController.logout);
 
-router.get("/get", isAuthenticated, authController.getMe);
+router.get(
+  "/get",
+  (req, res, next) => {
+    res.set("Cache-Control", "no-store, private");
+    delete req.headers["if-none-match"];
+    delete req.headers["if-modified-since"];
+    next();
+  },
+  isAuthenticated,
+  authController.getMe,
+);
 
 export default router;
