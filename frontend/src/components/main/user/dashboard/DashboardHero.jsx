@@ -8,6 +8,7 @@ import {
   Repeat,
   Shirt,
 } from "lucide-react";
+import RecentActivity from "./RecentActivity";
 
 export default function DashboardHero() {
   const cardsDetails = [
@@ -45,10 +46,7 @@ export default function DashboardHero() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className=" bg-white border-[#DCD9CD] shadow-xs hover:shadow-md active:translate-y-px px-5 py-3 rounded-xl">
-          <h3 className="text-2xl font-semibold text-forest ">Recent activity</h3>
-
-        </div>
+        <RecentActivity />
         <div className="bg-white border-[#DCD9CD] shadow-xs hover:shadow-md active:translate-y-px px-5 py-3 rounded-xl">
           <h3 className="text-2xl font-semibold text-forest">Notification</h3>
         </div>

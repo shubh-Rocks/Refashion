@@ -52,6 +52,11 @@ export const userService = {
     return response.data;
   },
 
+  getRecentActivity: async (params = {}) => {
+    const response = await apiClient.get("/user/activity", { params });
+    return response.data;
+  },
+
   addItemToCart: async (itemId) => {
     if (!itemId) {
       throw new Error("ItemId is required");
