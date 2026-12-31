@@ -118,6 +118,10 @@ class UserSevice {
     return await userRepository.getCartItems(userId);
   }
 
+  async getDashboardStats(userId) {
+    return await userRepository.getDashboardStats(userId);
+  }
+
   async addToCartItem(userId, itemId) {
     const item = await itemRepository.findById(itemId);
 

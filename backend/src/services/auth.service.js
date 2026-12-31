@@ -42,7 +42,8 @@ class AuthService {
     const user = await userRepository.verifyUser(email);
     return {
       id: user.id,
-      name: user.name,
+      name: user.fullname,
+      avatar: user.avatar,
       email: user.email,
       role: user.role,
       points: user.points,
@@ -89,6 +90,7 @@ class AuthService {
     return {
       id: user.id,
       fullname: user.fullname,
+      avatar: user.avatar,
       email: user.email,
       role: user.role,
       points: user.points,

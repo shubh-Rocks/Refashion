@@ -163,6 +163,23 @@ class UserController {
     }
   }
 
+  async getDashboardStats(req, res, next) {
+    try {
+      const userId = req.session?.user?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const stats = await userService.getDashboardStats(userId);
+      return res.status(200).json({
+        message: "Dashboard stats fetched successfully",
+        stats,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   async addToCart(req, res, next) {
     try {
       const userId = req.session?.user?.id;

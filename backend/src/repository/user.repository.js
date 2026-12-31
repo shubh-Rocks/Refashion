@@ -290,6 +290,28 @@ class UserRepository {
       });
     });
   }
+
+  async getDashboardStats(userId) {
+    const [itemsListed, activeSwaps, completedSwaps, itemsRedeemed] =
+      await Promise.all([
+        prisma.item.count({ where: { userId } }),
+        prisma.swapRequest.count({
+          where: {
+            OR: [{ requesterId: userId }, { ownerId: userId }],
+            status: { in: ["PENDING", "ACCEPTED"] },
+          },
+        }),
+        prisma.swapRequest.count({
+          where: {
+            OR: [{ requesterId: userId }, { ownerId: userId }],
+            status: "COMPLETED",
+          },
+        }),
+        prisma.item.count({ where: { userId, status: "REDEEMED" } }),
+      ]);
+
+    return { itemsListed, activeSwaps, completedSwaps, itemsRedeemed };
+  }
 }
 
 export const userRepository = new UserRepository();

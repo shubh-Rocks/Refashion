@@ -18,6 +18,7 @@ class AuthController {
         id: user.id,
         fullname: user.fullname,
         email: user.email,
+        avatar: user.avatar,
         role: user.role,
         points: user.points,
       };

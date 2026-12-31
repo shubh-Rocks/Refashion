@@ -47,4 +47,6 @@ router.get("/cart/items", userController.getCartItems);
 
 router.get("/activity", userController.getRecentActivity);
 
+router.get("/dashboard/stats", userController.getDashboardStats);
+
 export default router;
