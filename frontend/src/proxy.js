@@ -22,9 +22,6 @@ export async function proxy(request) {
   }
 
   if (!sessionCookie) {
-    if (isAdminPage || isUserDashboard) {
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
     return NextResponse.next();
   }
 
