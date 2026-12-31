@@ -49,7 +49,7 @@ export const userService = {
 
   getCartItems: async () => {
     const response = await apiClient.get("/user/cart/items");
-    response.data;
+    return response.data;
   },
 
   addItemToCart: async (itemId) => {

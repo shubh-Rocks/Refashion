@@ -243,7 +243,7 @@ class UserRepository {
                 status: true,
                 title: true,
                 images: true,
-                description: true,
+                condition: true,
                 pointsValue: true,
               },
             },
