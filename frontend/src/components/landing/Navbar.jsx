@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Bell,
-  ChartArea,
   Coins,
   Heart,
   LogOut,
@@ -32,7 +31,6 @@ export default function Navbar() {
   const router = useRouter();
 
   const { user, isAuthenticated, logout } = useAuthStore();
-
   const [message, setMessage] = useState("");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 

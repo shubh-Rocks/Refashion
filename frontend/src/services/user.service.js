@@ -57,6 +57,11 @@ export const userService = {
     return response.data;
   },
 
+  getDashboardStats: async () => {
+    const response = await apiClient.get("/user/dashboard/stats");
+    return response.data;
+  },
+
   addItemToCart: async (itemId) => {
     if (!itemId) {
       throw new Error("ItemId is required");
