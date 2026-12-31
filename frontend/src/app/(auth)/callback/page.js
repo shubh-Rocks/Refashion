@@ -31,11 +31,13 @@ export default function AuthCallbackPage() {
 
         setUser(user);
 
-        if (user.role?.toUpperCase() === "ADMIN") {
-          router.replace("/admin/dashboard");
-        } else {
-          router.replace("/user/home");
-        }
+        const destination =
+          user.role?.toUpperCase() === "ADMIN"
+            ? "/admin/dashboard"
+            : "/user/home";
+
+        // Start the protected page with a fresh auth check after OAuth.
+        window.location.replace(destination);
       } catch (err) {
         if (!active) return;
         const status = err?.response?.status;
