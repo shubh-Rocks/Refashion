@@ -93,6 +93,7 @@ class UserController {
       const { limit, cursor, search, category, condition } = req.query;
       const cleanSearch = typeof search === "string" ? search.trim() : "";
       const result = await userService.getItemsForUser({
+        userId: req.session.user.id,
         limit,
         cursor,
         search: cleanSearch,
@@ -116,11 +117,50 @@ class UserController {
         err.statusCode = 400;
         return next(err);
       }
-      const result = await userService.getItemsOfId(itemId);
+      const result = await userService.getItemsOfId(
+        itemId,
+        req.session.user.id,
+      );
       return res.status(200).json({
         message: "item fetched sucessfully",
         result,
       });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getWishlist(req, res, next) {
+    try {
+      const wishlist = await userService.getWishlist(req.session.user.id);
+      return res.status(200).json({ wishlist });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async addWishlistItem(req, res, next) {
+    try {
+      const wishlistItem = await userService.addWishlistItem(
+        req.session.user.id,
+        req.params.itemId,
+      );
+      return res.status(201).json({
+        message: "Item added to wishlist",
+        wishlistItem,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async removeWishlistItem(req, res, next) {
+    try {
+      await userService.removeWishlistItem(
+        req.session.user.id,
+        req.params.itemId,
+      );
+      return res.status(200).json({ message: "Item removed from wishlist" });
     } catch (error) {
       next(error);
     }

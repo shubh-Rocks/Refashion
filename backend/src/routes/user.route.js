@@ -45,6 +45,10 @@ router.get("/items/feed/:id", userController.getItemsById);
 
 router.get("/cart/items", userController.getCartItems);
 
+router.get("/wishlist", userController.getWishlist);
+router.post("/wishlist/:itemId", userController.addWishlistItem);
+router.delete("/wishlist/:itemId", userController.removeWishlistItem);
+
 router.get("/activity", userController.getRecentActivity);
 
 router.get("/dashboard/stats", userController.getDashboardStats);

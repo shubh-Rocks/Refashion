@@ -50,6 +50,7 @@ class UserSevice {
   }
 
   async getItemsForUser({
+    userId,
     limit = 10,
     cursor,
     search,
@@ -88,30 +89,60 @@ class UserSevice {
       limit: limitNum,
       cursor: cursor || undefined,
       filter,
+      userId,
     });
 
     const hasMore = rows.length > limitNum;
-    const items = hasMore ? rows.slice(0, limitNum) : rows;
+    const items = (hasMore ? rows.slice(0, limitNum) : rows).map(
+      ({ wishlistEntries, ...item }) => ({
+        ...item,
+        isWishlisted: wishlistEntries.length > 0,
+      }),
+    );
     const nextCursor = hasMore ? items[items.length - 1].id : null;
 
     return { items, nextCursor, hasMore };
   }
 
-  async getItemsOfId(itemId) {
+  async getItemsOfId(itemId, userId) {
     if (!itemId || typeof itemId !== "string") {
       const err = new Error("Invalid item ID");
       err.statusCode = 400;
       throw err;
     }
 
-    const data = await userRepository.findUniqueApprovedItem(itemId);
+    const data = await userRepository.findUniqueApprovedItem(itemId, userId);
 
     if (!data || data.status !== "APPROVED") {
       const err = new Error("Data not found");
       err.statusCode = 404;
       throw err;
     }
-    return data;
+    const { wishlistEntries, ...item } = data;
+    return { ...item, isWishlisted: wishlistEntries.length > 0 };
+  }
+
+  async getWishlist(userId) {
+    return userRepository.getWishlist(userId);
+  }
+
+  async addWishlistItem(userId, itemId) {
+    const item = await itemRepository.findById(itemId);
+    if (!item || item.status !== "APPROVED") {
+      const err = new Error("Item not found");
+      err.statusCode = 404;
+      throw err;
+    }
+    if (item.userId === userId) {
+      const err = new Error("You cannot add your own item to your wishlist");
+      err.statusCode = 400;
+      throw err;
+    }
+    return userRepository.addToWishlist(userId, itemId);
+  }
+
+  async removeWishlistItem(userId, itemId) {
+    return userRepository.removeFromWishlist(userId, itemId);
   }
 
   async getCartItems(userId) {

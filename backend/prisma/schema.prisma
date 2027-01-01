@@ -98,6 +98,7 @@ model User {
   walletTopups         WalletTopup[]
   carts                Cart[]
   activities           Activity[]
+  wishlistItems        WishlistItem[]
 
   @@map("users")
 }
@@ -127,6 +128,7 @@ model Item {
   reports       Report[]
   conversations Conversation[]
   cartItems     CartItem[]
+  wishlistEntries WishlistItem[]
 
   @@index([status])
   @@index([userId])
@@ -159,6 +161,21 @@ model CartItem {
 
   @@unique([cartId, itemId])
   @@map("cart_items")
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  itemId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId])
+  @@index([userId, createdAt])
+  @@index([itemId])
+  @@map("wishlist_items")
 }
 
 model SwapRequest {

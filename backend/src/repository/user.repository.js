@@ -183,7 +183,7 @@ class UserRepository {
     });
   }
 
-  findApprovedItems({ filter, limit, cursor }) {
+  findApprovedItems({ filter, limit, cursor, userId }) {
     return prisma.item.findMany({
       where: {
         AND: [{ status: "APPROVED" }, ...(Array.isArray(filter) ? filter : [])],
@@ -199,11 +199,16 @@ class UserRepository {
         condition: true,
         size: true,
         pointsValue: true,
+        userId: true,
+        wishlistEntries: {
+          where: { userId },
+          select: { id: true },
+        },
       },
     });
   }
 
-  findUniqueApprovedItem(itemId) {
+  findUniqueApprovedItem(itemId, userId) {
     if (!itemId) return null;
 
     return prisma.item.findUnique({
@@ -219,6 +224,11 @@ class UserRepository {
         size: true,
         type: true,
         category: true,
+        userId: true,
+        wishlistEntries: {
+          where: { userId },
+          select: { id: true },
+        },
         user: {
           select: {
             id: true,
@@ -289,6 +299,46 @@ class UserRepository {
         },
       });
     });
+  }
+
+  getWishlist(userId) {
+    return prisma.wishlistItem.findMany({
+      where: { userId, item: { status: "APPROVED" } },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        createdAt: true,
+        item: {
+          select: {
+            id: true,
+            title: true,
+            description: true,
+            category: true,
+            type: true,
+            size: true,
+            condition: true,
+            images: true,
+            pointsValue: true,
+            status: true,
+            userId: true,
+            user: { select: { id: true, fullname: true, avatar: true } },
+          },
+        },
+      },
+    });
+  }
+
+  addToWishlist(userId, itemId) {
+    return prisma.wishlistItem.upsert({
+      where: { userId_itemId: { userId, itemId } },
+      create: { userId, itemId },
+      update: {},
+      select: { id: true, userId: true, itemId: true, createdAt: true },
+    });
+  }
+
+  removeFromWishlist(userId, itemId) {
+    return prisma.wishlistItem.deleteMany({ where: { userId, itemId } });
   }
 
   async getDashboardStats(userId) {
