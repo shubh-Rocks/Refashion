@@ -1,22 +1,25 @@
 "use client";
 
-import { useState } from "react";
 import { Heart } from "lucide-react";
 import Link from "next/link";
+import { useWishlistItem } from "@/hooks/useWishlistData";
 
 export default function FeedItemCard({ item, currentUserId }) {
-  const [liked, setLiked] = useState(Boolean(item.isWishlisted));
+  const wishlistMutation = useWishlistItem();
+  const liked = Boolean(item.isWishlisted);
 
-  const sellerId = item.sellerId || item.seller?.id;
+  const sellerId = item.sellerId || item.userId || item.seller?.id;
   const isOwner = Boolean(
     currentUserId && sellerId && sellerId === currentUserId,
   );
   const sellerLabel = item.seller?.handle || item.seller?.name || "member";
   const firstImage = item.images?.[0];
+  
   const imageSrc =
     (typeof firstImage === "string" ? firstImage : firstImage?.url) ||
     item.imageUrl ||
     "/placeholder-item.png";
+
   const detailHrf = `/user/items/${item.id}`;
   return (
     <article className="flex flex-col min-w-0 p-3">
@@ -62,9 +65,15 @@ export default function FeedItemCard({ item, currentUserId }) {
         {!isOwner && (
           <button
             type="button"
-            onClick={() => setLiked((prev) => !prev)}
+            onClick={() =>
+              wishlistMutation.mutate({
+                itemId: item.id,
+                isWishlisted: liked,
+              })
+            }
+            disabled={wishlistMutation.isPending}
             aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
-            className="w-9 h-9 rounded-lg border border-[#dcdad2] bg-white flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#faf9f5]"
+            className="w-9 h-9 rounded-lg border border-[#dcdad2] bg-white flex items-center justify-center shrink-0 cursor-pointer hover:bg-[#faf9f5] disabled:cursor-wait disabled:opacity-60"
           >
             <Heart
               size={16}
@@ -75,6 +84,12 @@ export default function FeedItemCard({ item, currentUserId }) {
           </button>
         )}
       </div>
+      {wishlistMutation.isError && (
+        <p role="status" className="mt-1 text-xs text-red-700">
+          {wishlistMutation.error?.response?.data?.message ||
+            "Could not update wishlist."}
+        </p>
+      )}
     </article>
   );
 }

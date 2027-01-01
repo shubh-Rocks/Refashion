@@ -18,10 +18,10 @@ import { useAuthStore } from "@/store/authStore";
 import { useChatStore } from "@/store/useChatStore";
 import ItemGallery from "@/components/main/user/home/ItemGallary";
 import { useAddToCart } from "@/hooks/useCartData";
+import { useWishlistItem } from "@/hooks/useWishlistData";
 export default function ItemDetailPage() {
   const { id } = useParams();
   const router = useRouter();
-  const [liked, setLiked] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [description, setDescription] = useState("");
@@ -40,6 +40,8 @@ export default function ItemDetailPage() {
   const item = raw?.item ?? raw;
 
   const addToCart = useAddToCart();
+  const wishlistMutation = useWishlistItem();
+  const liked = Boolean(item?.isWishlisted);
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
@@ -323,18 +325,26 @@ export default function ItemDetailPage() {
               <MessageCircle className="h-4 w-4" />
               {startConversation.isPending ? "Opening..." : "Message owner"}
             </button>
-            <button
-              type="button"
-              onClick={() => setLiked((prev) => !prev)}
-              aria-label="Save item"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#dfe3dc] bg-white text-[#1f2924] hover:bg-[#f7f7f4]"
-            >
-              <Heart
-                className={`h-4 w-4 ${
-                  liked ? "fill-[#14532d] text-[#14532d]" : ""
-                }`}
-              />
-            </button>
+            {item.user?.id !== currentUser?.id && (
+              <button
+                type="button"
+                onClick={() =>
+                  wishlistMutation.mutate({
+                    itemId: item.id ?? id,
+                    isWishlisted: liked,
+                  })
+                }
+                disabled={wishlistMutation.isPending}
+                aria-label={liked ? "Remove from wishlist" : "Add to wishlist"}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#dfe3dc] bg-white text-[#1f2924] hover:bg-[#f7f7f4] disabled:opacity-60"
+              >
+                <Heart
+                  className={`h-4 w-4 ${
+                    liked ? "fill-[#14532d] text-[#14532d]" : ""
+                  }`}
+                />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -347,6 +357,12 @@ export default function ItemDetailPage() {
               Report
             </button>
           </div>
+          {wishlistMutation.isError && (
+            <p role="status" className="text-sm text-red-700">
+              {wishlistMutation.error?.response?.data?.message ||
+                "Could not update wishlist."}
+            </p>
+          )}
           {chatError && <p className="text-sm text-red-600">{chatError}</p>}
           {reportOpen && (
             <form

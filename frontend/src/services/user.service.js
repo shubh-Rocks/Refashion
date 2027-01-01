@@ -52,6 +52,21 @@ export const userService = {
     return response.data;
   },
 
+  getWishlist: async () => {
+    const response = await apiClient.get("/user/wishlist");
+    return response.data;
+  },
+
+  addWishlistItem: async (itemId) => {
+    const response = await apiClient.post(`/user/wishlist/${itemId}`);
+    return response.data;
+  },
+
+  removeWishlistItem: async (itemId) => {
+    const response = await apiClient.delete(`/user/wishlist/${itemId}`);
+    return response.data;
+  },
+
   getRecentActivity: async (params = {}) => {
     const response = await apiClient.get("/user/activity", { params });
     return response.data;
